@@ -39,7 +39,7 @@ publishes it on every push to main. One-time setup: Settings > Pages > Source: G
 What the iPhone cannot do that the Android app does: join the rack's Wi-Fi by itself (join
 it in Settings), keep the screen awake, save CSV logs straight to the phone (the rack page's
 download links still work in Safari), and update itself (it simply loads the newest page).
-On the rack page the colours are the firmware's own, not the app's blue theme.
+From firmware 0.7.0 the rack page has the same blue theme and a home-screen icon.
 
 ## Using it
 
