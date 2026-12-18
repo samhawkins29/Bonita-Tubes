@@ -28,7 +28,8 @@ jobs:
           echo "TT_VERSION_NAME=$(tr -d ' \r\n' < VERSION)" >> "$GITHUB_ENV"
           echo "TT_VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
 
-      # The signing key lives in the repository's Actions secrets, never in the code.
+      # The signing key lives in one Actions secret, TT_KEYSTORE_B64, never in the code.
+      # The key file's own password is not a secret: the secret is the key file itself.
       # Without it (for example a pull request from a fork) the build falls back to a debug key.
       - name: Set up the signing key
         env:
@@ -44,9 +45,9 @@ jobs:
 
       - name: Build
         env:
-          TT_KEYSTORE_PASSWORD: ${{ secrets.TT_KEYSTORE_PASSWORD }}
-          TT_KEY_ALIAS: ${{ secrets.TT_KEY_ALIAS }}
-          TT_KEY_PASSWORD: ${{ secrets.TT_KEY_PASSWORD }}
+          TT_KEYSTORE_PASSWORD: tunatubes
+          TT_KEY_ALIAS: tunatubes
+          TT_KEY_PASSWORD: tunatubes
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace assembleRelease

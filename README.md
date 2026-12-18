@@ -59,8 +59,8 @@ GitHub builds the app. Nothing needs installing on a PC.
 - Changing the number in the `VERSION` file and pushing to `main` publishes a Release
   with `TunaTubes.apk` attached.
 
-Release builds are signed with a key held in the repository's Actions secrets
-(`TT_KEYSTORE_B64`, `TT_KEYSTORE_PASSWORD`, `TT_KEY_ALIAS`, `TT_KEY_PASSWORD`). Android
+Release builds are signed with a key held in the repository's Actions secret
+`TT_KEYSTORE_B64` (Settings > Secrets and variables > Actions). Android
 only lets a new version install over an old one when both carry the same key, so keep it.
 
 To build on a PC instead: install Android Studio, open this folder, and run the `app` configuration.
