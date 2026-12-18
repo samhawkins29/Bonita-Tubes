@@ -12,8 +12,11 @@ per-tube flow control, bait presets, fish trials, logs and battery state, on you
 4. If Play Protect says it does not recognise the app, choose **Install anyway**. That
    message appears for any app that does not come from the Play Store.
 
-To update later, download the newest TunaTubes.apk the same way and install it over the
-old one. Your settings in the app are kept.
+After that the app updates itself. Each time it opens with internet it checks this
+repository's newest release, and if there is one it offers **Update now**, downloads it and
+hands it to Android to install. **Check for updates** on the opening screen does the same
+on demand. The first time, Android asks you to allow Tuna Tubes to install apps. Your
+settings in the app are kept.
 
 Needs Android 11 or newer.
 

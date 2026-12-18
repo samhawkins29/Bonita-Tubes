@@ -100,6 +100,7 @@ public class MainActivity extends Activity {
     private boolean destroyed;
     private ConnectivityManager.NetworkCallback wifiWatch;   // whatever Wi-Fi the phone is on
     private ConnectivityManager.NetworkCallback joinRequest; // Wi-Fi this app asked to join
+    private Updater updater;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -143,6 +144,10 @@ public class MainActivity extends Activity {
         demoBtn.setOnClickListener(v -> openDemo());
         other.setOnClickListener(v -> joinRack(true));
         password.setOnClickListener(v -> askPassword(null));
+        updater = new Updater(this, io);
+        findViewById(R.id.update).setOnClickListener(v -> updater.check(false));
+        // Look for a newer version shortly after launch. Says nothing unless there is one.
+        ui.postDelayed(() -> updater.check(true), 1500);
 
         showPanel("Looking for your rack\u2026", "");
         setBusy(true);
@@ -151,6 +156,12 @@ public class MainActivity extends Activity {
         ui.postDelayed(() -> {
             if (showing == Showing.PANEL && podNet == null && !joining) notConnected(null);
         }, 4000);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        updater.onInstallStatus(intent);   // Android's installer reporting back on an update
     }
 
     @Override
