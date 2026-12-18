@@ -64,7 +64,7 @@ import java.util.concurrent.Executors;
  *  3. It shows the controller's own page full screen, so the app always matches
  *     whatever firmware version is on the rack.
  *
- * With no rack in reach, "Try the demo" opens a built-in copy of the page that runs
+ * With no rack in reach, "Test mode" opens a built-in copy of the page that runs
  * on simulated tubes.
  */
 public class MainActivity extends Activity {

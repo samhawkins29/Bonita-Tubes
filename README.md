@@ -28,7 +28,7 @@ Needs Android 11 or newer.
 Next time the app remembers the rack. **Pick a different rack** searches again, which is
 how you switch between the two pods of an 8 tube setup.
 
-**Try the demo** shows the same controls running on simulated tubes, with no rack needed.
+**Test mode (no rack needed)** shows the same controls running on simulated tubes.
 
 The rack keeps running the pumps on its own. Closing the app, losing Wi-Fi or a flat
 phone battery changes nothing in the well.

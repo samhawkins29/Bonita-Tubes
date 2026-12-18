@@ -84,14 +84,24 @@
             <Button
                 android:id="@+id/demo"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/btn_outline"
+                android:background="@drawable/btn_test"
                 android:stateListAnimator="@null"
-                android:text="Try the demo"
+                android:text="Test mode (no rack needed)"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
-                android:textSize="16sp" />
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Shows the full controls on simulated tubes: gallons per minute, pump power, presets, fish trials, battery and alarms."
+                android:textColor="@color/blue_pale"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/other"
