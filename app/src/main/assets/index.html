@@ -88,6 +88,12 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weig
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,92vw);padding:18px}
 dialog::backdrop{background:rgba(0,0,0,.55)}
+.wts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wts button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:8px 6px}
+.wts button b{font-size:17px}
+.wts button span{font-size:13px;color:var(--mute);font-weight:600}
+.wts button.short{border-color:var(--warn)}
+.wts button.short span{color:var(--warn)}
 .stars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .stars button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;
@@ -174,7 +180,7 @@ button:disabled{opacity:.45}
       <p class="hint" id="about"></p>
     </div>
     <div class="card">
-      <h3>Species presets</h3>
+      <h3>Your own presets</h3>
       <div id="presetRows"></div>
       <p class="hint">Name and target GPM. Clear the name to remove a preset.</p>
     </div>
@@ -225,12 +231,22 @@ button:disabled{opacity:.45}
   <button data-v="setup">Setup</button>
 </nav>
 
+<dialog id="dlgBait">
+  <h3 id="dlgBaitTitle">Bait</h3>
+  <label>How heavy is it?</label>
+  <div class="wts" id="baitWeights"></div>
+  <p class="hint" id="baitNote"></p>
+  <button id="baitCancel" style="width:100%;margin-top:12px">Cancel</button>
+</dialog>
+
 <dialog id="dlgIn">
   <h3 id="dlgInTitle">Fish in</h3>
   <label>Species</label>
   <select id="inPreset"></select>
+  <div id="inWeightBox"><label>Weight</label><select id="inWeight"></select></div>
   <div id="inCustomBox" hidden><label>Name</label><input type="text" id="inName" maxlength="23"></div>
-  <label><input type="checkbox" id="inApply" checked style="width:auto;min-height:0;margin-right:6px">Set this tube to the preset flow</label>
+  <p class="hint" id="inFlow"></p>
+  <label><input type="checkbox" id="inApply" checked style="width:auto;min-height:0;margin-right:6px">Set this tube to that flow</label>
   <div class="two"><button id="inCancel">Cancel</button><button id="inGo" class="pri">Start timer</button></div>
 </dialog>
 
@@ -265,6 +281,54 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&"
 function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 2200); }
 function fmtDur(sec) { var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? h + "h " + (m < 10 ? "0" : "") + m + "m" : m + ":" + (s < 10 ? "0" : "") + s; }
 function fmtHrs(h) { if (h < 0) return "--"; if (h >= 99) return "99+ h"; var m = Math.round(h * 60); return Math.floor(m / 60) + "h " + (m % 60 < 10 ? "0" : "") + (m % 60) + "m"; }
+
+
+/* ---------------- bait flow model (see docs/bait-flow-table.md) ----------------
+   Flow for a bait = the larger of two needs, plus a margin, limited to what the pump gives.
+   1. Ram need: tunas and mackerels cannot pump their gills. Water must pass the mouth at
+      their minimum swimming speed (body lengths per second x fork length). The head nozzle
+      aims a jet at the mouth, so GPM = speed x nozzle area.
+   2. Oxygen need: weight x oxygen use of a just-caught fish / oxygen the water may give up.
+   BAIT_BEGIN */
+var BAIT_CFG = { pumpMax: 8.3, cap: 8.25, floor: 3, margin: 1.25, o2Sat: 6.2, o2Min: 4.5,
+  nozzleSmall: 19, nozzleBig: 25, bigOverKg: 1, weights: [0.5, 1, 1.5, 2, 3, 4, 5, 6] };
+var BAITS = [
+  { key: "tunny", name: "Little tunny (bonita, false albacore)", short: "Little tunny", ram: true, L0: 36, W0: 832, bl: [[36, 1.5]], vo2: 1300 },
+  { key: "skipjack", name: "Skipjack tuna", short: "Skipjack", ram: true, L0: 39, W0: 1090, bl: [[39, 1.8], [48, 1.6]], vo2: 1300 },
+  { key: "blackfin", name: "Blackfin tuna", short: "Blackfin", ram: true, L0: 35, W0: 858, bl: [[35, 1.3]], vo2: 1300 },
+  { key: "bonito", name: "Atlantic bonito", short: "Atlantic bonito", ram: true, L0: 57, W0: 2320, bl: [[57, 1.3]], vo2: 1300 },
+  { key: "bullet", name: "Bullet tuna (frigate mackerel)", short: "Bullet tuna", ram: true, L0: 31, W0: 498, bl: [[31, 1.8]], vo2: 1300 },
+  { key: "mackerel", name: "Mackerel (Spanish or tinker)", short: "Mackerel", ram: true, L0: 34, W0: 390, bl: [[34, 1.0]], vo2: 0, vo2x: 1.5 },
+  { key: "runner", name: "Blue runner (hardtail)", short: "Blue runner", ram: false, vo2: 0, vo2x: 1 },
+  { key: "goggle", name: "Goggle eye", short: "Goggle eye", ram: false, vo2: 0, vo2x: 1 },
+  { key: "speedo", name: "Speedo (redtail scad)", short: "Speedo", ram: false, vo2: 0, vo2x: 1 },
+  { key: "mullet", name: "Mullet", short: "Mullet", ram: false, vo2: 0, vo2x: 1 }
+];
+function baitFlow(b, lb) {
+  var C = BAIT_CFG, kg = lb * 0.4536, r = { lb: lb, kg: kg };
+  // oxygen a just-caught fish uses, mg per kg per hour
+  r.vo2 = b.vo2 || 1300 * Math.pow(kg / 0.012, -0.2) * (b.vo2x || 1);
+  r.o2Gpm = kg * r.vo2 / (C.o2Sat - C.o2Min) / 3.785 / 60;
+  r.nozzle = kg > C.bigOverKg ? C.nozzleBig : C.nozzleSmall;
+  r.ramGpm = 0;
+  if (b.ram) {
+    r.len = b.L0 * Math.pow(kg * 1000 / b.W0, 1 / 3);            // fork length, cm
+    var t = b.bl, a = t[0], z = t[t.length - 1];
+    r.bl = r.len <= a[0] ? a[1] : r.len >= z[0] ? z[1] : a[1] + (z[1] - a[1]) * (r.len - a[0]) / (z[0] - a[0]);
+    r.speed = r.bl * r.len / 100;                                  // m/s past the mouth
+    var area = Math.PI * Math.pow(r.nozzle / 2000, 2);             // m2
+    r.ramGpm = r.speed * area * 1000 * 60 / 3.785;
+  }
+  r.need = Math.max(r.ramGpm, r.o2Gpm);                            // bare need, no margin
+  var want = Math.ceil(r.need * C.margin * 4 - 1e-9) / 4;
+  r.gpm = Math.min(C.cap, Math.max(C.floor, want));
+  r.limit = r.need > C.pumpMax ? 2 : want > C.cap ? 1 : 0;         // 2 = pump cannot meet the need, 1 = no margin left
+  return r;
+}
+function baitByKey(k) { for (var i = 0; i < BAITS.length; i++) if (BAITS[i].key === k) return BAITS[i]; return null; }
+function lbText(lb) { return lb < 1 ? "under 1 lb" : lb >= 6 ? "6 lb or more" : lb + " lb"; }
+function baitTrialName(b, lb) { return b.short + " " + (lb < 1 ? "<1 lb" : lb >= 6 ? "6+ lb" : lb + " lb"); }
+/* BAIT_END */
 
 /* ---------------- talking to the controller ---------------- */
 function post(path, params) {
@@ -332,24 +396,54 @@ function wireTube(i) {
   });
   $("rng" + i).addEventListener("input", function () { setVal(+this.value, false); });
   $("rng" + i).addEventListener("change", function () { setVal(+this.value, true); });
-  $("pre" + i).addEventListener("change", function () {
-    if (this.value === "off") {
-      this.value = ""; S.tubes[i].mode = 0; touched["mode" + i] = Date.now();
-      post("/api/tube", { i: i, mode: 0 }); toast("Tube " + (i + 1) + ": pump off"); render(); return;
-    }
-    var p = S.presets[+this.value]; this.value = "";
-    if (!p) return;
-    S.tubes[i].mode = 2; S.tubes[i].tgt = p.gpm; touched["val" + i] = touched["mode" + i] = Date.now();
-    post("/api/tube", { i: i, mode: 2, tgt: p.gpm }); toast("Tube " + (i + 1) + ": holding " + p.gpm + " GPM"); render();
-  });
+  $("pre" + i).addEventListener("change", function () { pickFromList(this, i); });
   $("fb" + i).addEventListener("click", function () { if (S.tubes[i].trial) openOut(i); else openIn(i); });
 }
 
 function presetOptions(first, withOff) {
   var h = '<option value="">' + first + '</option>';
-  if (withOff) h += '<option value="off">Off · pump off (empty tube)</option>';
-  S.presets.forEach(function (p, k) { if (p.name) h += '<option value="' + k + '">' + esc(p.name) + ' · ' + p.gpm + ' GPM</option>'; });
+  if (withOff) h += '<option value="off">Off · pump off (empty tube)</option><option value="standby">Standby · ' + BAIT_CFG.floor + ' GPM (keeps the tube primed)</option>';
+  h += '<optgroup label="Bait species">';
+  BAITS.forEach(function (b) { h += '<option value="s:' + b.key + '">' + esc(b.name) + '</option>'; });
+  h += '</optgroup>';
+  var own = "";
+  S.presets.forEach(function (p, k) { if (p.name) own += '<option value="' + k + '">' + esc(p.name) + ' · ' + p.gpm + ' GPM</option>'; });
+  if (own) h += '<optgroup label="Your own presets">' + own + '</optgroup>';
   return h;
+}
+
+/* One picker for "which bait, how heavy". target is a tube number or "all". */
+var baitTarget = null, baitSpecies = null;
+function applyFlow(target, mode, gpm, what) {
+  var all = target === "all", label = all ? "All tubes" : "Tube " + (target + 1);
+  if (!all) { S.tubes[target].mode = mode; if (mode === 2) S.tubes[target].tgt = gpm; touched["val" + target] = touched["mode" + target] = Date.now(); }
+  var body = { i: target, mode: mode }; if (mode === 2) body.tgt = gpm;
+  post("/api/tube", body).then(poll);
+  toast(label + ": " + (mode === 0 ? "pump off" : (what ? what + ", " : "") + "holding " + g2(gpm) + " GPM")); render();
+}
+function pickFromList(sel, target) {
+  var v = sel.value; sel.value = "";
+  if (v === "") return;
+  if (v === "off") { if (target === "all") $("allOff").click(); else applyFlow(target, 0); return; }
+  if (v === "standby") { applyFlow(target, 2, BAIT_CFG.floor, "Standby"); return; }
+  if (v.indexOf("s:") === 0) { openBait(target, baitByKey(v.slice(2))); return; }
+  var p = S.presets[+v]; if (p) applyFlow(target, 2, p.gpm, p.name);
+}
+function weightButtons(b) {
+  var h = "";
+  BAIT_CFG.weights.forEach(function (lb) {
+    var f = baitFlow(b, lb);
+    h += '<button data-lb="' + lb + '"' + (f.limit === 2 ? ' class="short"' : '') + '><b>' + lbText(lb) + '</b><span>' + g2(f.gpm) + ' GPM' + (f.limit === 2 ? ' · not enough' : f.limit === 1 ? ' · full flow' : '') + '</span></button>';
+  });
+  return h;
+}
+function openBait(target, b) {
+  baitTarget = target; baitSpecies = b;
+  $("dlgBaitTitle").textContent = b.name + (target === "all" ? ", all tubes" : ", tube " + (target + 1));
+  $("baitWeights").innerHTML = weightButtons(b);
+  $("baitNote").textContent = b.ram ? "This fish cannot pump its own gills. The flow is set by the water speed it needs at its mouth and the oxygen a just-caught fish uses."
+    : "This fish pumps its own gills, so the flow only has to carry oxygen. " + BAIT_CFG.floor + " GPM covers it at these sizes.";
+  $("dlgBait").showModal();
 }
 
 function renderTube(i, force) {
@@ -426,7 +520,7 @@ function render() {
   var sig = JSON.stringify(S.presets);
   if (sig !== presetSig) {
     presetSig = sig;
-    for (var k = 0; k < S.n; k++) $("pre" + k).innerHTML = presetOptions("Preset…", true);
+    for (var k = 0; k < S.n; k++) $("pre" + k).innerHTML = presetOptions("Bait…", true);
     $("allPreset").innerHTML = presetOptions("Set all tubes to…", true);
     renderPresetRows();
   }
@@ -439,9 +533,8 @@ function openIn(i) {
   dlgTube = i;
   $("dlgInTitle").textContent = "Fish in, tube " + (i + 1);
   $("inPreset").innerHTML = presetOptions("Other (type a name)");
-  var first = S.presets.findIndex(function (p) { return p.name; });
-  $("inPreset").value = first >= 0 ? String(first) : "";
-  $("inName").value = ""; $("inCustomBox").hidden = $("inPreset").value !== "";
+  $("inPreset").value = "s:" + (lastBait || BAITS[0].key);
+  $("inName").value = ""; inSync();
   $("dlgIn").showModal();
 }
 function openOut(i) {
@@ -452,15 +545,35 @@ function openOut(i) {
   $("stars").innerHTML = h;
   $("dlgOut").showModal();
 }
-$("inPreset").addEventListener("change", function () { $("inCustomBox").hidden = this.value !== ""; });
+var lastBait = "", lastLb = 2;
+function inChoice() {     // what the Fish in dialog currently says: {name, gpm} (gpm 0 = leave the flow alone)
+  var v = $("inPreset").value;
+  if (v.indexOf("s:") === 0) { var b = baitByKey(v.slice(2)), lb = +$("inWeight").value, f = baitFlow(b, lb); return { name: baitTrialName(b, lb), gpm: f.gpm, f: f, b: b, lb: lb }; }
+  if (v === "") return { name: $("inName").value.trim(), gpm: 0 };
+  var p = S.presets[+v]; return { name: p.name, gpm: p.gpm };
+}
+function inSync() {
+  var v = $("inPreset").value, isBait = v.indexOf("s:") === 0;
+  $("inCustomBox").hidden = v !== ""; $("inWeightBox").hidden = !isBait;
+  if (isBait) {
+    var b = baitByKey(v.slice(2)), keep = $("inWeight").value || String(lastLb), h = "";
+    BAIT_CFG.weights.forEach(function (lb) { h += '<option value="' + lb + '">' + lbText(lb) + ' · ' + g2(baitFlow(b, lb).gpm) + ' GPM</option>'; });
+    $("inWeight").innerHTML = h; $("inWeight").value = keep;
+  }
+  var c = inChoice();
+  $("inFlow").textContent = !c.gpm ? "" : "Flow for this bait: " + g2(c.gpm) + " GPM" + (c.f && c.f.limit === 2 ? ". That is the pump's full flow; a fish this size wants about " + c.f.need.toFixed(1) + " GPM." : c.f && c.f.limit === 1 ? " (the pump's full flow)." : ".");
+  $("inApply").parentNode.hidden = !c.gpm;
+}
+$("inPreset").addEventListener("change", inSync);
+$("inWeight").addEventListener("change", inSync);
 $("inCancel").addEventListener("click", function () { $("dlgIn").close(); });
 $("inGo").addEventListener("click", function () {
-  var sel = $("inPreset").value, p = sel === "" ? null : S.presets[+sel];
-  var name = p ? p.name : $("inName").value.trim();
+  var c = inChoice(), name = c.name;
   if (!name) { toast("Give the fish a name"); return; }
+  if (c.b) { lastBait = c.b.key; lastLb = c.lb; }
   var i = dlgTube;
   var chain = Promise.resolve();
-  if (p && $("inApply").checked) chain = post("/api/tube", { i: i, mode: 2, tgt: p.gpm });
+  if (c.gpm && $("inApply").checked) chain = post("/api/tube", { i: i, mode: 2, tgt: c.gpm });
   chain.then(function () { return post("/api/trial", { i: i, action: "start", species: name }); }).then(poll);
   $("dlgIn").close();
 });
@@ -479,11 +592,15 @@ $("outDiscard").addEventListener("click", function () {
 });
 
 /* ---------------- all tubes ---------------- */
-$("allPreset").addEventListener("change", function () {
-  if (this.value === "off") { this.value = ""; $("allOff").click(); return; }
-  var p = S.presets[+this.value]; this.value = ""; if (!p) return;
-  post("/api/tube", { i: "all", mode: 2, tgt: p.gpm }).then(poll); toast("All tubes: holding " + p.gpm + " GPM");
+$("allPreset").addEventListener("change", function () { pickFromList(this, "all"); });
+$("baitWeights").addEventListener("click", function (e) {
+  var btn = e.target.closest("button"); if (!btn) return;
+  var lb = +btn.dataset.lb, f = baitFlow(baitSpecies, lb);
+  $("dlgBait").close();
+  applyFlow(baitTarget, 2, f.gpm, baitSpecies.short + " " + lbText(lb));
+  if (f.limit === 2) toast("Pump is at full flow. A " + baitSpecies.short.toLowerCase() + " this size wants about " + f.need.toFixed(1) + " GPM.");
 });
+$("baitCancel").addEventListener("click", function () { $("dlgBait").close(); });
 $("allOff").addEventListener("click", function () {
   if (!sure("Turn every pump off?")) return;
   post("/api/tube", { i: "all", mode: 0 }).then(poll);
@@ -626,12 +743,12 @@ document.querySelector("nav").addEventListener("click", function (e) {
 var Sim = (function () {
   var n = 4, t0 = Date.now(), trials = [], mute = 0, used = 9;
   var q = /[?&]tubes=([1-6])/.exec(location.search); if (q) n = +q[1];
-  var presets = [["Bait about 1 lb", 6], ["Bait about 2 lb", 7.5], ["Bait about 3 lb (full flow)", 8.25], ["Empty tube (standby)", 3]]
+  var presets = []
     .map(function (p) { return { name: p[0], gpm: p[1] }; });
   while (presets.length < 10) presets.push({ name: "", gpm: 0 });
   var tubes = [];
   for (var i = 0; i < 6; i++) tubes.push({ mode: i < 2 ? 2 : i < 4 ? 1 : 0, pwr: 100, tgt: i ? 7.5 : 6, gpm: 0, duty: 0, gal: 0, ppg: 227, amps: 3.0, min: 20, full: 8.3, aNo: false, aMax: false, aLow: false, aHi: false, learned: true, cal: false, calp: 0, trial: null });
-  tubes[0].trial = { sp: "Bait about 2 lb", start: Date.now() - 754000, sum: 0, n: 0 };
+  tubes[0].trial = { sp: "Little tunny 2 lb", start: Date.now() - 754000, sum: 0, n: 0 };
   var cfg = { ah: 22, low: 12, noflow: 0.5, fishmin: 3, logsec: 10, shunt: 2, meters: 1, docks: 2, cellamps: 16, act: /[?&]act\b/.test(location.search) ? 1 : 0, actamps: 1.2, actsec: 60, actspd: 100, actrev: 0 }, last = Date.now();
   var act = { st: 0, pos: 0, a: 0, peak: 0, last: "", t: 0 };
   function step() {
@@ -677,8 +794,8 @@ var Sim = (function () {
     },
     trialsCsv: function () {
       var now = Math.floor(Date.now() / 1000);
-      var sample = [[now - 90000, 1, "Bait about 2 lb", 95, 6.0, 5.8, 6.2, 2, "sluggish at the end"], [now - 86000, 2, "Bait about 2 lb", 140, 7.5, 7.3, 7.7, 4, ""],
-        [now - 80000, 3, "Bait about 2 lb", 150, 8.2, 8.0, 8.4, 5, "kicking hard"], [now - 70000, 1, "Bait about 3 lb", 120, 7.5, 7.3, 7.7, 3, ""], [now - 60000, 2, "Bait about 3 lb", 180, 8.3, 8.1, 8.5, 5, "demo data"]]
+      var sample = [[now - 90000, 1, "Little tunny 2 lb", 95, 6.0, 5.8, 6.2, 2, "sluggish at the end"], [now - 86000, 2, "Little tunny 2 lb", 140, 7.5, 7.3, 7.7, 4, ""],
+        [now - 80000, 3, "Skipjack 2 lb", 150, 8.2, 8.0, 8.4, 5, "kicking hard"], [now - 70000, 1, "Blue runner 1 lb", 120, 7.5, 7.3, 7.7, 3, ""], [now - 60000, 2, "Skipjack 3 lb", 180, 8.3, 8.1, 8.5, 5, "demo data"]]
         .map(function (r) { return r.join(","); });
       return "h\n" + sample.concat(trials).join("\n");
     }

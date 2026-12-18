@@ -36,6 +36,14 @@ how you switch between the two pods of an 8 tube setup.
 The rack keeps running the pumps on its own. Closing the app, losing Wi-Fi or a flat
 phone battery changes nothing in the well.
 
+## Picking a flow for a bait
+
+On each tube, the **Bait** list offers Off, Standby, and the bait species. Pick a species,
+then a weight, and the tube holds the flow that fish needs. **Fish in** does the same and
+starts a trial timer. How the flows are worked out, with sources, is in
+[docs/bait-flow-table.md](docs/bait-flow-table.md). How the rack reports its own setup is
+in [docs/rack-self-configuration.md](docs/rack-self-configuration.md).
+
 ## How it works
 
 The controller is an ESP32 that serves its own control page at `http://192.168.4.1`
