@@ -620,11 +620,11 @@ document.querySelector("nav").addEventListener("click", function (e) {
 var Sim = (function () {
   var n = 4, t0 = Date.now(), trials = [], mute = 0, used = 9;
   var q = /[?&]tubes=([1-6])/.exec(location.search); if (q) n = +q[1];
-  var presets = [["Bait about 1 lb", 3.25], ["Bait about 2 lb", 4], ["Bait about 3 lb", 5.5], ["Empty tube (standby)", 3]]
+  var presets = [["Bait about 1 lb", 6], ["Bait about 2 lb", 7.5], ["Bait about 3 lb (full flow)", 8.25], ["Empty tube (standby)", 3]]
     .map(function (p) { return { name: p[0], gpm: p[1] }; });
   while (presets.length < 10) presets.push({ name: "", gpm: 0 });
   var tubes = [];
-  for (var i = 0; i < 6; i++) tubes.push({ mode: i < 2 ? 2 : i === 2 ? 1 : 0, pwr: 60, tgt: i ? 5.5 : 4, gpm: 0, duty: 0, gal: 0, ppg: 227, amps: 3.0, min: 20, full: 8.5 - i * 0.3, aNo: false, aMax: false, aLow: false, aHi: false, learned: true, cal: false, calp: 0, trial: null });
+  for (var i = 0; i < 6; i++) tubes.push({ mode: i < 2 ? 2 : i < 4 ? 1 : 0, pwr: 100, tgt: i ? 7.5 : 6, gpm: 0, duty: 0, gal: 0, ppg: 227, amps: 3.0, min: 20, full: 8.3, aNo: false, aMax: false, aLow: false, aHi: false, learned: true, cal: false, calp: 0, trial: null });
   tubes[0].trial = { sp: "Bait about 2 lb", start: Date.now() - 754000, sum: 0, n: 0 };
   var cfg = { ah: 22, low: 12, noflow: 0.5, fishmin: 3, logsec: 10, shunt: 2, meters: 1, docks: 2, cellamps: 16, act: /[?&]act\b/.test(location.search) ? 1 : 0, actamps: 1.2, actsec: 60, actspd: 100, actrev: 0 }, last = Date.now();
   var act = { st: 0, pos: 0, a: 0, peak: 0, last: "", t: 0 };
@@ -671,8 +671,8 @@ var Sim = (function () {
     },
     trialsCsv: function () {
       var now = Math.floor(Date.now() / 1000);
-      var sample = [[now - 90000, 1, "Bait about 2 lb", 95, 3.0, 2.9, 3.2, 2, "sluggish at the end"], [now - 86000, 2, "Bait about 2 lb", 140, 4.0, 3.8, 4.2, 4, ""],
-        [now - 80000, 3, "Bait about 2 lb", 150, 5.1, 4.9, 5.3, 5, "kicking hard"], [now - 70000, 1, "Bait about 3 lb", 120, 5.0, 4.8, 5.2, 3, ""], [now - 60000, 2, "Bait about 3 lb", 180, 6.1, 5.9, 6.3, 5, "demo data"]]
+      var sample = [[now - 90000, 1, "Bait about 2 lb", 95, 6.0, 5.8, 6.2, 2, "sluggish at the end"], [now - 86000, 2, "Bait about 2 lb", 140, 7.5, 7.3, 7.7, 4, ""],
+        [now - 80000, 3, "Bait about 2 lb", 150, 8.2, 8.0, 8.4, 5, "kicking hard"], [now - 70000, 1, "Bait about 3 lb", 120, 7.5, 7.3, 7.7, 3, ""], [now - 60000, 2, "Bait about 3 lb", 180, 8.3, 8.1, 8.5, 5, "demo data"]]
         .map(function (r) { return r.join(","); });
       return "h\n" + sample.concat(trials).join("\n");
     }
