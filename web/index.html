@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#082A5E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bonita Bullets">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Bonita Bullets</title>
+<style>
+:root{--bg:#eef3fb;--card:#fff;--ink:#0a1f3d;--mute:#566a85;--line:#d3deee;--accent:#0b5fd1;--accent-ink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#061226;--card:#0d2140;--ink:#eef4ff;--mute:#9db0cc;--line:#213a61;--accent:#4f9dff;--accent-ink:#031530}}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.hero{background:linear-gradient(180deg,#1877F2,#082A5E);color:#fff;text-align:center;padding:28px 16px 22px}
+.hero img{width:76px;height:76px;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.hero h1{margin:10px 0 2px;font-size:26px}
+.hero p{margin:0;opacity:.85;font-size:15px}
+main{max-width:560px;margin:0 auto;padding:16px}
+a.btn{display:block;text-align:center;text-decoration:none;font-weight:600;font-size:19px;border-radius:14px;padding:16px;margin:0 0 6px;
+  background:var(--accent);color:var(--accent-ink)}
+a.btn.alt{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
+.hint{color:var(--mute);font-size:14px;margin:0 4px 18px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.card h2{font-size:18px;margin:0 0 8px}
+.card ol{margin:0;padding-left:22px}
+.card li{margin:4px 0}
+code{font-size:15px;background:var(--bg);padding:1px 5px;border-radius:5px}
+.small{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="hero">
+  <img src="icons/icon-180.png" alt="">
+  <h1>Bonita Bullets</h1>
+  <p>Live bait tube controller</p>
+</div>
+<main>
+  <a class="btn" href="http://192.168.4.1/">Open the rack</a>
+  <p class="hint">On the boat. Join the rack's <b>TunaTubes-XXXX</b> Wi-Fi first.</p>
+
+  <a class="btn alt" href="app.html?demo">Test mode (no rack needed)</a>
+  <p class="hint">Simulated tubes with live GPM, bait picker and every readout. Works anywhere.</p>
+
+  <div class="card" id="install">
+    <h2>Put it on your iPhone</h2>
+    <ol>
+      <li>Open this page in <b>Safari</b>.</li>
+      <li>Tap the <b>Share</b> button (square with an up arrow).</li>
+      <li>Scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+    </ol>
+    <p class="small">You get a Bonita Bullets icon. Test mode then works even with no signal.</p>
+  </div>
+
+  <div class="card">
+    <h2>On the boat</h2>
+    <ol>
+      <li>Power up the rack.</li>
+      <li>iPhone <b>Settings &gt; Wi-Fi</b>, tap <b>TunaTubes-XXXX</b>, type the rack password.</li>
+      <li>The rack's controls usually pop up on their own in a small window. You can use them right there. When you close it, pick <b>Use Without Internet</b> so the iPhone stays on the rack's Wi-Fi.</li>
+      <li>Open this app and tap <b>Open the rack</b>, or type <code>192.168.4.1</code> in Safari.</li>
+      <li>Optional: while the rack page is open in Safari, use <b>Share &gt; Add to Home Screen</b> to get a one-tap rack icon.</li>
+    </ol>
+    <p class="small">The rack runs the pumps on its own. Closing the page, losing Wi-Fi or a flat phone changes nothing in the well. While on the rack's Wi-Fi the phone has no internet unless cellular data is on.</p>
+  </div>
+
+  <p class="small" style="text-align:center">Android phone? Get the app at
+    <a href="https://github.com/samhawkins29/Bonita-Tubes/releases/latest">github.com/samhawkins29/Bonita-Tubes</a>.</p>
+</main>
+<script>
+if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) document.getElementById("install").hidden = true;
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>

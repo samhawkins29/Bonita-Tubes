@@ -26,6 +26,21 @@ settings in the app are kept.
 
 Needs Android 11 or newer.
 
+## iPhone
+
+iPhones cannot install apps from outside the App Store, so the iPhone version is a web app
+you add to the Home Screen. Open **https://samhawkins29.github.io/Bonita-Tubes/** in Safari,
+tap **Share**, then **Add to Home Screen**. It has **Open the rack** (the rack's own page at
+`http://192.168.4.1`, after joining its `TunaTubes-XXXX` Wi-Fi) and **Test mode**, which
+works with no signal. Its Test mode page is built from this repository's
+`app/src/main/assets/index.html` by `web/build_site.py`, and `.github/workflows/pages.yml`
+publishes it on every push to main. One-time setup: Settings > Pages > Source: GitHub Actions.
+
+What the iPhone cannot do that the Android app does: join the rack's Wi-Fi by itself (join
+it in Settings), keep the screen awake, save CSV logs straight to the phone (the rack page's
+download links still work in Safari), and update itself (it simply loads the newest page).
+On the rack page the colours are the firmware's own, not the app's blue theme.
+
 ## Using it
 
 1. Power up the rack. Its control pod makes a Wi-Fi network named `TunaTubes-XXXX`.
