@@ -56,7 +56,8 @@ on the phone. If you change it in the firmware, set the new one under **Rack Wi-
 GitHub builds the app. Nothing needs installing on a PC.
 
 - Every push to `main` builds an APK, kept under the run's **Artifacts** on the Actions tab.
-- Pushing a tag such as `v1.0.1` publishes a Release with `TunaTubes.apk` attached.
+- Changing the number in the `VERSION` file and pushing to `main` publishes a Release
+  with `TunaTubes.apk` attached.
 
 Release builds are signed with a key held in the repository's Actions secrets
 (`TT_KEYSTORE_B64`, `TT_KEYSTORE_PASSWORD`, `TT_KEY_ALIAS`, `TT_KEY_PASSWORD`). Android
