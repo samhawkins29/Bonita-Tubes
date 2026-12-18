@@ -1,0 +1,72 @@
+name: Build APK
+
+# Every push to main builds the app and keeps the APK as a build artifact.
+# Pushing a tag like v1.0.0 also publishes a GitHub Release with TunaTubes.apk attached.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Work out the version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "TT_VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "TT_VERSION_NAME=0.0.${GITHUB_RUN_NUMBER}-dev" >> "$GITHUB_ENV"
+          fi
+          echo "TT_VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      # The signing key lives in the repository's Actions secrets, never in the code.
+      # Without it (for example a pull request from a fork) the build falls back to a debug key.
+      - name: Set up the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.TT_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tunatubes.jks"
+            echo "TT_KEYSTORE_FILE=$RUNNER_TEMP/tunatubes.jks" >> "$GITHUB_ENV"
+            echo "Signing with the release key."
+          else
+            echo "::warning::No signing key secret found. This APK is signed with a throwaway debug key and cannot update an installed copy."
+          fi
+
+      - name: Build
+        env:
+          TT_KEYSTORE_PASSWORD: ${{ secrets.TT_KEYSTORE_PASSWORD }}
+          TT_KEY_ALIAS: ${{ secrets.TT_KEY_ALIAS }}
+          TT_KEY_PASSWORD: ${{ secrets.TT_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk TunaTubes.apk
+          ls -l TunaTubes.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TunaTubes-apk
+          path: TunaTubes.apk
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" TunaTubes.apk \
+            --title "Tuna Tubes $GITHUB_REF_NAME" \
+            --notes "Install: open this page on the phone, tap TunaTubes.apk under Assets, then open the downloaded file. See the README for the one-time \"install unknown apps\" step."

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Blue runner blue. -->
+    <color name="blue_deep">#082A5E</color>
+    <color name="blue_mid">#0B5FD1</color>
+    <color name="blue_bright">#4F9DFF</color>
+    <color name="blue_pale">#CFE2FF</color>
+    <color name="white">#FFFFFF</color>
+</resources>

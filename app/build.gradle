@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The GitHub build passes the version and the signing key in through these
+// environment variables. A build on your own PC without them still works: it
+// gets version "dev" and Android's debug key.
+def ksFile = System.getenv("TT_KEYSTORE_FILE")
+
+android {
+    namespace 'app.tunatubes.controller'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.tunatubes.controller'
+        minSdk 30
+        targetSdk 35
+        versionCode((System.getenv("TT_VERSION_CODE") ?: "1") as Integer)
+        versionName(System.getenv("TT_VERSION_NAME") ?: "dev")
+    }
+
+    signingConfigs {
+        release {
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword System.getenv("TT_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("TT_KEY_ALIAS")
+                keyPassword System.getenv("TT_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksFile ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

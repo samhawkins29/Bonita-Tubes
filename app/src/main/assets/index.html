@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c2733">
+<title>Tuna Tubes</title>
+<style>
+:root{
+  --bg:#f2f5f6; --card:#ffffff; --ink:#0d2430; --mute:#5a6f7a; --line:#d5dee2;
+  --accent:#006d8f; --accent-ink:#ffffff; --good:#12805c; --warn:#b35c00; --bad:#c0262d; --bad-bg:#fdeaea;
+  --track:#e3eaed;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#071a22; --card:#0f2a36; --ink:#eef6f8; --mute:#9bb3bd; --line:#24424f;
+    --accent:#35b8dc; --accent-ink:#04202a; --good:#4cd3a2; --warn:#ffb454; --bad:#ff7a7a; --bad-bg:#3a1418;
+    --track:#1b3b48;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:0 0 calc(76px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:19px;margin:0;letter-spacing:.2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:6px}
+.dot.on{background:var(--good)}
+.batt{display:flex;gap:14px;margin-top:8px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.batt b{color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;width:0;background:var(--good);transition:width .4s}
+.demo{background:var(--warn);color:#1b1200;font-weight:600;font-size:13px;text-align:center;padding:4px 8px}
+.demo.lost{background:var(--bad);color:#fff;position:sticky;top:0;z-index:7}
+.alarm{background:var(--bad-bg);color:var(--bad);border:2px solid var(--bad);border-radius:12px;margin:10px 0 2px;padding:10px 12px;font-weight:600;font-size:15px}
+.alarm ul{margin:4px 0 8px;padding-left:18px;font-weight:500}
+main{padding:12px;display:grid;gap:12px;max-width:980px;margin:0 auto}
+@media (min-width:700px){ #tubes{grid-template-columns:1fr 1fr} }
+#tubes{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+section,main,#tubes{min-width:0}
+a.btn{display:block;text-align:center;text-decoration:none;color:var(--ink);background:var(--track);border:1px solid var(--line);border-radius:10px;padding:11px 8px;font-weight:600;min-height:46px}
+.card.alarmed{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset}
+.card h2{font-size:15px;margin:0;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--track);color:var(--mute);white-space:nowrap}
+.chip.run{background:var(--accent);color:var(--accent-ink)}
+.chip.bad{background:var(--bad);color:#fff}
+.gpm{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.gpm small{font-size:18px;font-weight:600;color:var(--mute);letter-spacing:0;margin-left:6px}
+.sub{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.fish{margin-top:6px;font-size:15px;font-weight:600;color:var(--good);min-height:21px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--ink);padding:11px 4px;font-size:15px;font-weight:600}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.sel{background:var(--accent);color:var(--accent-ink)}
+.step{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin-top:12px}
+.step .val{text-align:center;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.step .val span{font-size:14px;color:var(--mute);font-weight:600;margin-left:4px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--track);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-weight:600;cursor:pointer;min-height:46px}
+button.big{font-size:26px;padding:6px 0;line-height:1}
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.danger{color:var(--bad);border-color:var(--bad);background:transparent}
+button:active{filter:brightness(.92)}
+input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--accent);height:32px}
+select,input[type=text],input[type=number]{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:46px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;
+  grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{border:0;border-radius:0;background:transparent;min-height:60px;font-size:15px;color:var(--mute)}
+nav button.sel{color:var(--accent);box-shadow:0 3px 0 var(--accent) inset}
+section{display:none}
+section.show{display:grid;gap:12px}
+h3{margin:0 0 8px;font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prow{display:grid;grid-template-columns:1fr 84px 64px;gap:8px;margin-bottom:8px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.stars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.stars button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;
+  border-radius:99px;font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>DEMO: not connected to a controller, showing simulated tubes</div>
+<div class="demo lost" id="lost" hidden>No connection to the controller. The numbers below are old. Pumps keep running on their last settings.</div>
+<header>
+  <div class="top">
+    <h1><span class="dot" id="dot"></span><span id="podName">Tuna Tubes</span></h1>
+    <div class="sub" id="total"></div>
+  </div>
+  <div class="batt">
+    <span><b id="bV">--</b> V</span>
+    <span><b id="bS">--</b> %</span>
+    <span><b id="bH">--</b> left</span>
+    <span><b id="bA">--</b> A <span id="bM"></span></span>
+    <span id="bCw" hidden><b id="bC"></b> cells in</span>
+  </div>
+  <div class="bar"><i id="bBar"></i></div>
+  <div class="sub" id="capNote" hidden style="margin-top:6px"></div>
+  <div class="alarm" id="alarm" hidden>
+    <div>Check now</div>
+    <ul id="alarmList"></ul>
+    <button id="muteBtn">Silence buzzer 10 min</button>
+    <button id="leakBtn" hidden>Clear leak alarm</button>
+    <button id="battBtn" hidden>Restart pumps</button>
+  </div>
+</header>
+
+<main>
+  <section id="v-tubes" class="show">
+    <div id="tubes"></div>
+    <div class="card" id="actCard" hidden>
+      <h3>Rack clamp</h3>
+      <div class="sub" id="actInfo"></div>
+      <div class="two" id="actGo"><button id="actT" class="pri">Tighten</button><button id="actR">Release</button></div>
+      <button id="actS" class="danger" style="width:100%;margin-top:12px" hidden>Stop</button>
+      <p class="hint">Use only with the boat stopped. Tighten pushes the feet out until they press on the well, then stops by itself.</p>
+    </div>
+    <div class="card">
+      <h3>All tubes</h3>
+      <div class="grid">
+        <select id="allPreset" aria-label="Preset for all tubes"></select>
+        <button id="allOff" class="danger">All pumps off</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-trials">
+    <div class="card">
+      <h3>What works best</h3>
+      <p class="hint">Average rating for each species at each flow, from your finished trials. 5 is the liveliest.</p>
+      <div class="scroll"><table id="sumTbl"></table></div>
+    </div>
+    <div class="card">
+      <h3>Finished trials</h3>
+      <div class="scroll"><table id="trialTbl"></table></div>
+      <div class="two">
+        <a class="btn" href="/trials.csv" download="tuna_trials.csv">Download trials</a>
+        <a class="btn" href="/log.csv" download="tuna_flow_log.csv">Download flow log</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-setup">
+    <div class="card">
+      <h3>This rack</h3>
+      <div class="grid">
+        <div><label>Number of tubes</label><select id="cTubes"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div><label>Flow meters fitted</label><select id="cMeters"><option value="1">Yes</option><option value="0">No (estimated)</option></select></div>
+        <div><label>Battery docks</label><select id="cDocks"><option>1</option><option>2</option><option>3</option></select></div>
+        <div><label>Most amps per battery cell</label><input type="number" id="cCellA" step="1" inputmode="decimal"></div>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <div><label>Auto-tighten drive</label><select id="cAct"><option value="0">Not fitted</option><option value="1">Fitted</option></select></div>
+        <div><label>Stop at servo current (amps)</label><input type="number" id="cActA" step="0.05" inputmode="decimal"></div>
+        <div><label>Longest stroke (seconds)</label><input type="number" id="cActS" step="1" inputmode="numeric"></div>
+        <div><label>Servo speed (%)</label><input type="number" id="cActSp" step="5" inputmode="numeric"></div>
+        <div><label>Servo direction</label><select id="cActR"><option value="0">Normal</option><option value="1">Reversed</option></select></div>
+      </div>
+      <div class="two"><button id="saveRack" class="pri">Save rack</button><span></span></div>
+      <p class="hint" id="about"></p>
+    </div>
+    <div class="card">
+      <h3>Species presets</h3>
+      <div id="presetRows"></div>
+      <p class="hint">Name and target GPM. Clear the name to remove a preset.</p>
+    </div>
+    <div class="card">
+      <h3 id="calTitle">Flow meter calibration</h3>
+      <p class="hint" id="calHint"></p>
+      <div id="calRows"></div>
+    </div>
+    <div class="card">
+      <h3>Battery</h3>
+      <div class="grid">
+        <div><label>Usable amp-hours</label><input type="number" id="cAh" step="1" inputmode="decimal"></div>
+        <div><label>Low battery alarm (V)</label><input type="number" id="cLow" step="0.1" inputmode="decimal"></div>
+        <div><label>Slow pumps below (V)</label><input type="number" id="cSlow" step="0.1" inputmode="decimal"></div>
+        <div><label>Stop pumps below (V)</label><input type="number" id="cStop" step="0.1" inputmode="decimal"></div>
+        <div><label>Fresh cell restarts above (V)</label><input type="number" id="cRel" step="0.1" inputmode="decimal"></div>
+        <div id="shuntBox"><label>Current shunt (milliohm)</label><input type="number" id="cShunt" step="0.01" inputmode="decimal"></div>
+      </div>
+      <div class="two">
+        <button id="saveBatt" class="pri">Save battery</button>
+        <button id="fullBtn">Battery is fully charged</button>
+      </div>
+      <p class="hint" id="battHint"></p>
+    </div>
+    <div class="card">
+      <h3>Pumps and alarms</h3>
+      <div id="pumpRows"></div>
+      <div class="grid">
+        <div><label>No-flow alarm below (GPM)</label><input type="number" id="cNoFlow" step="0.1" inputmode="decimal"></div>
+        <div><label>Fish-in low flow alarm (GPM)</label><input type="number" id="cFishMin" step="0.25" inputmode="decimal"></div>
+        <div><label>Log every (seconds)</label><input type="number" id="cLog" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="two"><button id="savePumps" class="pri">Save</button><span></span></div>
+    </div>
+    <div class="card">
+      <h3>Stored data</h3>
+      <div class="two" style="margin-top:0">
+        <button id="clrLog" class="danger">Erase flow log</button>
+        <button id="clrTrials" class="danger">Erase trials</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="tubes" class="sel">Tubes</button>
+  <button data-v="trials">Trials</button>
+  <button data-v="setup">Setup</button>
+</nav>
+
+<dialog id="dlgIn">
+  <h3 id="dlgInTitle">Fish in</h3>
+  <label>Species</label>
+  <select id="inPreset"></select>
+  <div id="inCustomBox" hidden><label>Name</label><input type="text" id="inName" maxlength="23"></div>
+  <label><input type="checkbox" id="inApply" checked style="width:auto;min-height:0;margin-right:6px">Set this tube to the preset flow</label>
+  <div class="two"><button id="inCancel">Cancel</button><button id="inGo" class="pri">Start timer</button></div>
+</dialog>
+
+<dialog id="dlgOut">
+  <h3 id="dlgOutTitle">Fish out</h3>
+  <label>How lively was it? (1 dead or dying, 5 kicking hard)</label>
+  <div class="stars" id="stars"></div>
+  <label>Notes</label>
+  <input type="text" id="outNotes" maxlength="110" placeholder="water temp, hook-up, anything odd">
+  <div class="two"><button id="outCancel">Back</button><button id="outSave" class="pri">Save trial</button></div>
+  <button id="outDiscard" class="danger" style="width:100%;margin-top:10px">Discard this trial</button>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var S = null;            // last state from the controller
+var built = 0;           // number of tube cards built
+var touched = {};        // control key -> time of last local edit (so polls don't fight your thumb)
+// Demo mode is only for looking at this page away from the boat (opened as a file,
+// from a preview link, or with ?demo). A page served by the controller never uses it.
+var demo = location.protocol !== "http:" || /[?&]demo\b/.test(location.search);
+var failCount = 0, everOk = false, polling = false;
+var MODES = ["Off", "Fixed power", "Hold GPM"];   // indexed by the controller's mode number
+var MODE_ORDER = [0, 2, 1];   // button order: Off, Hold GPM, Fixed power
+
+function g2(v) { return String(+(+v).toFixed(2)); }   // 3.25 -> "3.25", 4 -> "4"
+function sure(msg) { return demo ? true : confirm(msg); }   // previews cannot show a confirm box
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 2200); }
+function fmtDur(sec) { var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? h + "h " + (m < 10 ? "0" : "") + m + "m" : m + ":" + (s < 10 ? "0" : "") + s; }
+function fmtHrs(h) { if (h < 0) return "--"; if (h >= 99) return "99+ h"; var m = Math.round(h * 60); return Math.floor(m / 60) + "h " + (m % 60 < 10 ? "0" : "") + (m % 60) + "m"; }
+
+/* ---------------- talking to the controller ---------------- */
+function post(path, params) {
+  if (demo) return Promise.resolve(Sim.post(path, params || {}));
+  var body = new URLSearchParams(params || {}).toString();
+  return fetch(path, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) toast(j.error || "Not accepted"); return j; })
+    .catch(function () { toast("No connection to the controller"); return { ok: false }; });
+}
+function getState() {
+  if (demo) return Promise.resolve(Sim.state());
+  var ctl = new AbortController(); var to = setTimeout(function () { ctl.abort(); }, 6000);
+  return fetch("/api/state", { signal: ctl.signal, cache: "no-store" }).then(function (r) { clearTimeout(to); if (!r.ok) throw 0; return r.json(); });
+}
+function getTrialsCsv() {
+  if (demo) return Promise.resolve(Sim.trialsCsv());
+  return fetch("/trials.csv", { cache: "no-store" }).then(function (r) { return r.text(); });
+}
+
+/* ---------------- tube cards ---------------- */
+function buildTubes(n) {
+  var h = "";
+  for (var i = 0; i < n; i++) {
+    h += '<div class="card" id="card' + i + '">' +
+      '<div class="row"><h2>Tube ' + (i + 1) + '</h2><span class="chip" id="chip' + i + '">OFF</span></div>' +
+      '<div class="row" style="margin-top:6px;align-items:flex-end"><div class="gpm"><span id="gpm' + i + '">0.0</span><small id="gu' + i + '">GPM</small></div>' +
+      '<div class="sub" style="text-align:right"><div id="pw' + i + '">pump 0%</div><div id="gal' + i + '">0 gal</div></div></div>' +
+      '<div class="fish" id="fish' + i + '"></div>' +
+      '<div class="seg" id="seg' + i + '">' + MODE_ORDER.map(function (m) { return '<button data-m="' + m + '">' + MODES[m] + '</button>'; }).join("") + '</div>' +
+      '<div id="ctl' + i + '">' +
+        '<div class="step"><button class="big" data-d="-1" aria-label="Less">&minus;</button>' +
+        '<div class="val"><b id="val' + i + '">0</b><span id="unit' + i + '">GPM</span></div>' +
+        '<button class="big" data-d="1" aria-label="More">+</button></div>' +
+        '<input type="range" id="rng' + i + '" min="0" max="100" step="1" aria-label="Flow setting">' +
+      '</div>' +
+      '<div class="two"><select id="pre' + i + '" aria-label="Preset"></select><button id="fb' + i + '" class="pri">Fish in</button></div>' +
+      '</div>';
+  }
+  $("tubes").innerHTML = h;
+  for (var k = 0; k < n; k++) wireTube(k);
+  built = n;
+}
+
+function settingOf(t) { return t.mode === 1 ? { v: t.pwr, min: 0, max: 100, step: 5, unit: "% power", key: "pwr" } : { v: t.tgt, min: 1, max: 12, step: 0.25, unit: "GPM target", key: "tgt" }; }
+
+function wireTube(i) {
+  $("seg" + i).addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var m = +b.dataset.m; S.tubes[i].mode = m; touched["mode" + i] = Date.now();
+    post("/api/tube", { i: i, mode: m }); render();
+  });
+  function setVal(v, final) {
+    var t = S.tubes[i], st = settingOf(t);
+    v = Math.min(st.max, Math.max(st.min, Math.round(v / st.step) * st.step));
+    t[st.key] = v; touched["val" + i] = Date.now();
+    renderTube(i, true);
+    clearTimeout(setVal.t);
+    var p = { i: i }; p[st.key] = v;
+    if (final) post("/api/tube", p); else setVal.t = setTimeout(function () { post("/api/tube", p); }, 250);
+  }
+  $("ctl" + i).addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var st = settingOf(S.tubes[i]); setVal(st.v + (+b.dataset.d) * st.step, true);
+  });
+  $("rng" + i).addEventListener("input", function () { setVal(+this.value, false); });
+  $("rng" + i).addEventListener("change", function () { setVal(+this.value, true); });
+  $("pre" + i).addEventListener("change", function () {
+    var p = S.presets[+this.value]; this.value = "";
+    if (!p) return;
+    S.tubes[i].mode = 2; S.tubes[i].tgt = p.gpm; touched["val" + i] = touched["mode" + i] = Date.now();
+    post("/api/tube", { i: i, mode: 2, tgt: p.gpm }); toast("Tube " + (i + 1) + ": holding " + p.gpm + " GPM"); render();
+  });
+  $("fb" + i).addEventListener("click", function () { if (S.tubes[i].trial) openOut(i); else openIn(i); });
+}
+
+function presetOptions(first) {
+  var h = '<option value="">' + first + '</option>';
+  S.presets.forEach(function (p, k) { if (p.name) h += '<option value="' + k + '">' + esc(p.name) + ' · ' + p.gpm + ' GPM</option>'; });
+  return h;
+}
+
+function renderTube(i, force) {
+  var t = S.tubes[i], st = settingOf(t), now = Date.now();
+  $("gpm" + i).textContent = t.gpm.toFixed(1);
+  $("gu" + i).textContent = S.meters ? "GPM" : "GPM est.";
+  $("pw" + i).textContent = "pump " + Math.round(t.duty) + "%";
+  $("gal" + i).textContent = Math.round(t.gal).toLocaleString() + " gal";
+  var chip = $("chip" + i), bad = t.aNo || t.aMax || t.aLow || t.aHi;
+  chip.className = "chip" + (bad ? " bad" : t.mode ? " run" : "");
+  chip.textContent = t.aNo ? "NO FLOW READING" : t.aHi ? "METER FAULT" : t.aMax ? "BELOW TARGET" : t.aLow ? "LOW FOR FISH" : t.mode === 2 ? "HOLD " + g2(t.tgt) + " GPM" : t.mode === 1 ? "POWER " + Math.round(t.pwr) + "%" : "OFF";
+  $("card" + i).classList.toggle("alarmed", bad);
+  $("fish" + i).textContent = t.trial ? t.trial.sp + " · in " + fmtDur(t.trial.sec) + " · avg " + t.trial.avg.toFixed(1) + " GPM" : "";
+  var fb = $("fb" + i); fb.textContent = t.trial ? "Fish out" : "Fish in"; fb.classList.toggle("pri", !t.trial);
+  if (force || !(now - (touched["mode" + i] || 0) < 2500)) {
+    Array.prototype.forEach.call($("seg" + i).children, function (b) { b.classList.toggle("sel", +b.dataset.m === t.mode); });
+  }
+  $("ctl" + i).style.display = t.mode ? "" : "none";
+  if (force || !(now - (touched["val" + i] || 0) < 2500)) {
+    var r = $("rng" + i);
+    r.min = st.min; r.max = st.max; r.step = st.step;
+    if (document.activeElement !== r || force) r.value = st.v;
+    $("val" + i).textContent = t.mode === 1 ? Math.round(st.v) : g2(st.v);
+    $("unit" + i).textContent = st.unit;
+  }
+}
+
+var presetSig = "";
+function render() {
+  if (!S) return;
+  if (built !== S.n) buildTubes(S.n);
+  var tot = 0, alarms = [];
+  for (var i = 0; i < S.n; i++) {
+    renderTube(i);
+    tot += S.tubes[i].gpm;
+    if (S.tubes[i].aNo) alarms.push("Tube " + (i + 1) + ": pump is on but the meter reads no flow. Look at the tube. If water is moving, the meter is fouled; if not, the pump or hose is blocked.");
+    if (S.tubes[i].aHi) alarms.push("Tube " + (i + 1) + ": the meter reads more than this pump can deliver, so it is not trusted. The pump is running on the power it learned. Check the meter and its wiring.");
+    if (S.tubes[i].aLow && !S.tubes[i].aNo) alarms.push("Tube " + (i + 1) + ": a fish is in the tube and flow is under " + g2(S.fishmin) + " GPM. " + (S.tubes[i].mode ? "Raise the flow." : "The pump is off."));
+    if (S.tubes[i].aMax) alarms.push("Tube " + (i + 1) + ": pump is at full power and still below target. Check the strainer and hose.");
+  }
+  if (S.leak) alarms.push("Water in the control pod. Get it out of the well and dry it as soon as the fish allow.");
+  if (S.hiwater) alarms.push("The well is over-full: water is close to the battery shelf and the batteries may get wet. Lower the water level.");
+  for (var d = 0; d < 3; d++) if (S.batt.cleak & (1 << d)) alarms.push("Water inside the battery cell in dock " + (d + 1) + ". Unplug that cell and keep it out of use until it has been opened and dried.");
+  if (S.batt.stage === 3) alarms.push("Battery empty (" + S.batt.v.toFixed(1) + " V): all pumps are stopped to protect it. Swap or charge the battery.");
+  else if (S.batt.stage === 2) alarms.push("Battery very low (" + S.batt.v.toFixed(1) + " V): every pump is slowed to the minimum flow. Swap or charge the battery.");
+  else if (S.batt.alarm) alarms.push("Battery is low (" + S.batt.v.toFixed(1) + " V).");
+  if (!S.fs) alarms.push("Storage is not working: the flow log and trials are not being saved.");
+  $("leakBtn").hidden = !S.leak && !S.batt.cleak; $("battBtn").hidden = S.batt.stage < 2;
+  $("total").textContent = tot.toFixed(1) + " GPM total";
+  var b = S.batt;
+  $("bV").textContent = b.v.toFixed(1);
+  $("bS").textContent = Math.round(b.soc);
+  $("bH").textContent = fmtHrs(b.hrs);
+  $("bA").textContent = b.a.toFixed(1);
+  $("bM").textContent = b.meas ? "" : "(est.)";
+  $("bCw").hidden = !b.cells; $("bC").textContent = b.cells + "/" + b.docks;
+  $("capNote").hidden = !b.cap;
+  $("capNote").textContent = b.cap ? "Pumps are held back to keep the battery under " + Math.round(b.cellA * (b.cells || b.docks)) + " A" + (b.cells && b.cells < b.docks ? " while only " + b.cells + " of " + b.docks + " cells are in." : ".") : "";
+  $("podName").textContent = S.name || "Tuna Tubes";
+  var ac = S.act || { fit: false };
+  $("actCard").hidden = !ac.fit;
+  if (ac.fit) {
+    $("actGo").style.display = ac.st ? "none" : ""; $("actS").hidden = !ac.st;
+    $("actT").disabled = $("actR").disabled = ac.rest > 0;
+    $("actInfo").textContent = ac.st ? (ac.st === 1 ? "Tightening" : "Releasing") + ", " + ac.a.toFixed(2) + " A" + (ac.pause ? ". Pumps are paused until it finishes." : "")
+      : (ac.last ? "Last move: " + ac.last + (ac.peak ? " (peak " + ac.peak.toFixed(2) + " A)" : "") + ". " : "") + (ac.rest > 0 ? "Servo resting for " + ac.rest + " s." : "Ready.");
+  }
+  $("bBar").style.width = b.soc + "%";
+  $("bBar").style.background = b.alarm || b.soc < 20 ? "var(--bad)" : b.soc < 40 ? "var(--warn)" : "var(--good)";
+  $("alarm").hidden = !alarms.length;
+  $("alarmList").innerHTML = alarms.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("");
+  $("muteBtn").textContent = S.mute > 0 ? "Buzzer silenced for " + fmtDur(S.mute) : "Silence buzzer 10 min";
+
+  var sig = JSON.stringify(S.presets);
+  if (sig !== presetSig) {
+    presetSig = sig;
+    for (var k = 0; k < S.n; k++) $("pre" + k).innerHTML = presetOptions("Preset…");
+    $("allPreset").innerHTML = presetOptions("Set all tubes to…");
+    renderPresetRows();
+  }
+  renderSetupLive();
+}
+
+/* ---------------- fish in / out ---------------- */
+var dlgTube = 0, rating = 0;
+function openIn(i) {
+  dlgTube = i;
+  $("dlgInTitle").textContent = "Fish in, tube " + (i + 1);
+  $("inPreset").innerHTML = presetOptions("Other (type a name)");
+  var first = S.presets.findIndex(function (p) { return p.name; });
+  $("inPreset").value = first >= 0 ? String(first) : "";
+  $("inName").value = ""; $("inCustomBox").hidden = $("inPreset").value !== "";
+  $("dlgIn").showModal();
+}
+function openOut(i) {
+  dlgTube = i; rating = 0;
+  $("dlgOutTitle").textContent = "Fish out, tube " + (i + 1) + " (" + S.tubes[i].trial.sp + ")";
+  $("outNotes").value = "";
+  var h = ""; for (var r = 1; r <= 5; r++) h += '<button data-r="' + r + '">' + r + '</button>';
+  $("stars").innerHTML = h;
+  $("dlgOut").showModal();
+}
+$("inPreset").addEventListener("change", function () { $("inCustomBox").hidden = this.value !== ""; });
+$("inCancel").addEventListener("click", function () { $("dlgIn").close(); });
+$("inGo").addEventListener("click", function () {
+  var sel = $("inPreset").value, p = sel === "" ? null : S.presets[+sel];
+  var name = p ? p.name : $("inName").value.trim();
+  if (!name) { toast("Give the fish a name"); return; }
+  var i = dlgTube;
+  var chain = Promise.resolve();
+  if (p && $("inApply").checked) chain = post("/api/tube", { i: i, mode: 2, tgt: p.gpm });
+  chain.then(function () { return post("/api/trial", { i: i, action: "start", species: name }); }).then(poll);
+  $("dlgIn").close();
+});
+$("stars").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return; rating = +b.dataset.r;
+  Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("sel", +x.dataset.r === rating); });
+});
+$("outCancel").addEventListener("click", function () { $("dlgOut").close(); });
+$("outSave").addEventListener("click", function () {
+  if (!rating) { toast("Pick a rating from 1 to 5"); return; }
+  post("/api/trial", { i: dlgTube, action: "stop", rating: rating, notes: $("outNotes").value }).then(function (j) { if (j.ok) toast("Trial saved"); poll(); });
+  $("dlgOut").close();
+});
+$("outDiscard").addEventListener("click", function () {
+  post("/api/trial", { i: dlgTube, action: "cancel" }).then(poll); $("dlgOut").close();
+});
+
+/* ---------------- all tubes ---------------- */
+$("allPreset").addEventListener("change", function () {
+  var p = S.presets[+this.value]; this.value = ""; if (!p) return;
+  post("/api/tube", { i: "all", mode: 2, tgt: p.gpm }).then(poll); toast("All tubes: holding " + p.gpm + " GPM");
+});
+$("allOff").addEventListener("click", function () {
+  if (!sure("Turn every pump off?")) return;
+  post("/api/tube", { i: "all", mode: 0 }).then(poll);
+});
+$("muteBtn").addEventListener("click", function () { post("/api/cfg", { mute: 600 }).then(poll); });
+$("leakBtn").addEventListener("click", function () { post("/api/cfg", { leakreset: 1 }).then(poll); });
+$("battBtn").addEventListener("click", function () { if (sure("Restart the pumps on a low battery? It may cut out without warning.")) post("/api/cfg", { battreset: 1 }).then(poll); });
+
+$("actT").addEventListener("click", function () { if (sure("Tighten the rack in the well? Keep hands clear of the feet.")) post("/api/act", { action: "tighten" }).then(poll); });
+$("actR").addEventListener("click", function () { if (sure("Release the rack? It will be loose in the well.")) post("/api/act", { action: "release" }).then(poll); });
+$("actS").addEventListener("click", function () { post("/api/act", { action: "stop" }).then(poll); });
+
+/* ---------------- trials page ---------------- */
+function parseCsv(text) {
+  return text.split(/\r?\n/).slice(1).filter(function (l) { return l.trim(); }).map(function (l) {
+    var c = l.split(",");
+    return { t: +c[0], tube: c[1], sp: c[2], min: +c[3], avg: +c[4], lo: +c[5], hi: +c[6], rate: +c[7], notes: c.slice(8).join(",") };
+  });
+}
+function loadTrials() {
+  getTrialsCsv().then(function (txt) {
+    var rows = parseCsv(txt).reverse();
+    var h = "<tr><th>When</th><th>Species</th><th class=n>Tube</th><th class=n>Min</th><th class=n>Avg GPM</th><th class=n>Rating</th><th>Notes</th></tr>";
+    rows.forEach(function (r) {
+      var when = r.t > 1e9 ? new Date(r.t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "no clock";
+      h += "<tr><td>" + when + "</td><td>" + esc(r.sp) + "</td><td class=n>" + esc(r.tube) + "</td><td class=n>" + r.min.toFixed(0) + "</td><td class=n>" + r.avg.toFixed(1) + "</td><td class=n>" + r.rate + "</td><td>" + esc(r.notes) + "</td></tr>";
+    });
+    $("trialTbl").innerHTML = rows.length ? h : "<tr><td>No trials yet. Press Fish in on a tube to start one.</td></tr>";
+    var g = {};
+    rows.forEach(function (r) {
+      if (!r.rate) return;
+      var bucket = Math.round(r.avg * 2) / 2;                // group to the nearest half GPM
+      var key = r.sp + "|" + bucket;
+      var o = g[key] || (g[key] = { sp: r.sp, gpm: bucket, n: 0, rate: 0, min: 0 });
+      o.n++; o.rate += r.rate; o.min += r.min;
+    });
+    var list = Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return a.sp.localeCompare(b.sp) || a.gpm - b.gpm; });
+    var s = "<tr><th>Species</th><th class=n>About GPM</th><th class=n>Trials</th><th class=n>Avg rating</th><th class=n>Avg minutes</th></tr>";
+    list.forEach(function (o) { s += "<tr><td>" + esc(o.sp) + "</td><td class=n>" + o.gpm.toFixed(1) + "</td><td class=n>" + o.n + "</td><td class=n>" + (o.rate / o.n).toFixed(1) + "</td><td class=n>" + (o.min / o.n).toFixed(0) + "</td></tr>"; });
+    $("sumTbl").innerHTML = list.length ? s : "<tr><td>Nothing to compare yet.</td></tr>";
+  }).catch(function () {});
+}
+
+/* ---------------- setup page ---------------- */
+function renderPresetRows() {
+  var h = "";
+  S.presets.forEach(function (p, k) {
+    h += '<div class="prow"><input type="text" maxlength="23" id="pn' + k + '" value="' + esc(p.name) + '" placeholder="empty slot" aria-label="Preset name">' +
+      '<input type="number" step="0.25" inputmode="decimal" id="pg' + k + '" value="' + (p.name ? p.gpm : "") + '" placeholder="GPM" aria-label="GPM">' +
+      '<button data-k="' + k + '">Save</button></div>';
+  });
+  $("presetRows").innerHTML = h;
+}
+$("presetRows").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return; var k = b.dataset.k;
+  post("/api/preset", { idx: k, name: $("pn" + k).value.trim(), gpm: $("pg" + k).value || 0 }).then(function (j) { if (j.ok) toast("Preset saved"); poll(); });
+});
+
+var setupBuilt = 0, setupFilled = false, wantFill = 0;   // wantFill: refill Setup from the first state asked for after this time
+function renderSetupLive() {
+  var sKey = S.n + (S.meters ? "m" : "e");
+  if (setupBuilt !== sKey) {
+    var c = "", p = "";
+    for (var i = 0; i < S.n; i++) {
+      c += '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="row"><b>Tube ' + (i + 1) + '</b><span class="sub" id="calInfo' + i + '"></span></div>' +
+        '<div class="grid" style="margin-top:8px"><button data-i="' + i + '" data-a="go" id="calBtn' + i + '">Start bucket test</button>' +
+        '<input type="number" step="0.1" inputmode="decimal" id="calGal' + i + '" placeholder="gallons in bucket" value="5" aria-label="Gallons"></div>' +
+        (S.meters ? '<button data-i="' + i + '" data-a="relearn" style="width:100%;margin-top:8px">Relearn this pump (after changing the nozzle insert)</button>' : '') + '</div>';
+      p += '<div class="grid"><div><label>Tube ' + (i + 1) + ' pump amps at full</label><input type="number" step="0.1" inputmode="decimal" id="pa' + i + '"></div>' +
+        '<div><label>Tube ' + (i + 1) + ' lowest power %</label><input type="number" step="1" inputmode="numeric" id="pm' + i + '"></div>' +
+        (S.meters ? '' : '<div><label>Tube ' + (i + 1) + ' GPM at full power</label><input type="number" step="0.1" inputmode="decimal" id="pf' + i + '"></div>') + '</div>';
+    }
+    $("calRows").innerHTML = c; $("pumpRows").innerHTML = p; setupBuilt = sKey; setupFilled = false;
+    $("calTitle").textContent = S.meters ? "Flow meter calibration" : "Pump flow check";
+    $("calHint").textContent = S.meters
+      ? "Bucket test: point the tube's water into a bucket of known size, press Start, press Stop when it is full, then enter the gallons. Do it once per tube at a normal flow."
+      : "No flow meters are fitted, so flow is worked out from pump power. Timed bucket test: with the pump running, press Start as the water goes into a bucket of known size, press Stop when it is full, then enter the gallons. Do it once per tube, and again after changing a nozzle insert.";
+  }
+  for (var k = 0; k < S.n; k++) {
+    var t = S.tubes[k];
+    $("calInfo" + k).textContent = !S.meters ? (t.cal ? "timing, " + t.calp + " s…" : "full power ≈ " + t.full.toFixed(1) + " GPM")
+      : t.cal ? t.calp + " pulses counted…" : Math.round(t.ppg) + " pulses/gal · " + (t.learned ? "full power ≈ " + t.full.toFixed(1) + " GPM" : "still learning this pump");
+    $("calBtn" + k).textContent = t.cal ? "Stop (bucket full)" : "Start bucket test";
+    $("calBtn" + k).classList.toggle("pri", !!t.cal);
+  }
+  $("battHint").textContent = S.batt.meas
+    ? "Current is measured by the battery monitor, so charge and hours left are real readings."
+    : "No battery monitor found. Voltage is not read, so the low-battery warnings and the slow and stop stages cannot work. Current is estimated from pump power, so charge and hours left are rough.";
+  $("about").textContent = (S.name || "") + " · firmware " + (S.ver || "?") + ". The tube count, meters and docks describe how this rack is built. Set them once.";
+  if (!setupFilled) {
+    $("cAh").value = S.batt.ah; $("cLow").value = S.batt.low; $("cSlow").value = S.batt.slow; $("cStop").value = S.batt.stop; $("cRel").value = S.batt.rel; $("cShunt").value = S.batt.shunt;
+    $("cNoFlow").value = S.noflow; $("cFishMin").value = S.fishmin; $("cLog").value = S.logsec;
+    for (var m = 0; m < S.n; m++) { $("pa" + m).value = S.tubes[m].amps; $("pm" + m).value = S.tubes[m].min; if ($("pf" + m)) $("pf" + m).value = S.tubes[m].full; }
+    $("cTubes").value = S.n; $("cMeters").value = S.meters ? "1" : "0"; $("cDocks").value = S.batt.docks; $("cCellA").value = S.batt.cellA;
+    if (S.act) { $("cAct").value = S.act.fit ? "1" : "0"; $("cActA").value = S.act.stopA; $("cActS").value = S.act.maxS; $("cActSp").value = S.act.spd; $("cActR").value = S.act.rev ? "1" : "0"; }
+    setupFilled = true;
+  }
+}
+$("calRows").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return; var i = +b.dataset.i;
+  if (b.dataset.a === "relearn") { post("/api/cal", { i: i, action: "relearn" }).then(function (j) { if (j.ok) toast("Tube " + (i + 1) + " will relearn its pump"); poll(); }); return; }
+  if (S.tubes[i].cal) {
+    post("/api/cal", { i: i, action: "stop", gal: $("calGal" + i).value }).then(function (j) { if (j.ok) toast("Tube " + (i + 1) + (S.meters ? " calibrated" : " flow at full power updated")); wantFill = Date.now(); poll(); });
+  } else {
+    if (S.tubes[i].mode === 0) { toast("Turn the pump on first"); return; }
+    if (!S.meters && S.tubes[i].mode === 2 && !sure("For the timed test the pump should be on Fixed power. Carry on anyway?")) return;
+    post("/api/cal", { i: i, action: "start" }).then(poll);
+  }
+});
+$("saveBatt").addEventListener("click", function () {
+  var p = { ah: $("cAh").value, low: $("cLow").value, slowv: $("cSlow").value, stopv: $("cStop").value, relv: $("cRel").value };
+  p.shunt = $("cShunt").value;
+  post("/api/cfg", p).then(function (j) { if (j.ok) toast("Battery settings saved"); poll(); });
+});
+$("fullBtn").addEventListener("click", function () { post("/api/cfg", { full: 1 }).then(function () { toast("Battery gauge reset to 100%"); poll(); }); });
+$("savePumps").addEventListener("click", function () {
+  var chain = post("/api/cfg", { noflow: $("cNoFlow").value, fishmin: $("cFishMin").value, logsec: $("cLog").value });
+  for (var i = 0; i < S.n; i++) (function (i) { chain = chain.then(function () { var q = { i: i, amps: $("pa" + i).value, min: $("pm" + i).value }; if ($("pf" + i)) q.gfull = $("pf" + i).value; return post("/api/cfg", q); }); })(i);
+  chain.then(function (j) { if (j.ok) toast("Saved"); poll(); });
+});
+$("saveRack").addEventListener("click", function () {
+  var n = +$("cTubes").value;
+  if (n < S.n && !sure("Remove tube" + (S.n - n > 1 ? "s " + (n + 1) + " to " + S.n : " " + S.n) + " from this rack? Their pumps stop.")) return;
+  post("/api/cfg", { tubes: n, meters: $("cMeters").value, docks: $("cDocks").value, cellamps: $("cCellA").value, act: $("cAct").value, actamps: $("cActA").value, actsec: $("cActS").value, actspd: $("cActSp").value, actrev: $("cActR").value }).then(function (j) { if (j.ok) toast("Rack saved"); wantFill = Date.now(); poll(); });
+});
+$("clrLog").addEventListener("click", function () { if (sure("Erase the whole flow log?")) post("/api/clear", { what: "log" }).then(function () { toast("Flow log erased"); }); });
+$("clrTrials").addEventListener("click", function () { if (sure("Erase every saved trial?")) post("/api/clear", { what: "trials" }).then(function () { toast("Trials erased"); loadTrials(); }); });
+
+/* ---------------- tabs ---------------- */
+document.querySelector("nav").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("sel", x === b); });
+  ["tubes", "trials", "setup"].forEach(function (v) { $("v-" + v).classList.toggle("show", v === b.dataset.v); });
+  if (b.dataset.v === "trials") loadTrials();
+  if (b.dataset.v === "setup") { setupFilled = false; render(); }   // fill the fields now, so a poll cannot overwrite what you start typing
+  window.scrollTo(0, 0);
+});
+
+/* ---------------- demo simulator (used only when no controller answers) ---------------- */
+var Sim = (function () {
+  var n = 4, t0 = Date.now(), trials = [], mute = 0, used = 9;
+  var q = /[?&]tubes=([1-6])/.exec(location.search); if (q) n = +q[1];
+  var presets = [["Bait about 1 lb", 3.25], ["Bait about 2 lb", 4], ["Bait about 3 lb", 5.5], ["Empty tube (standby)", 3]]
+    .map(function (p) { return { name: p[0], gpm: p[1] }; });
+  while (presets.length < 10) presets.push({ name: "", gpm: 0 });
+  var tubes = [];
+  for (var i = 0; i < 6; i++) tubes.push({ mode: i < 2 ? 2 : i === 2 ? 1 : 0, pwr: 60, tgt: i ? 5.5 : 4, gpm: 0, duty: 0, gal: 0, ppg: 227, amps: 3.0, min: 20, full: 8.5 - i * 0.3, aNo: false, aMax: false, aLow: false, aHi: false, learned: true, cal: false, calp: 0, trial: null });
+  tubes[0].trial = { sp: "Bait about 2 lb", start: Date.now() - 754000, sum: 0, n: 0 };
+  var cfg = { ah: 22, low: 12, noflow: 0.5, fishmin: 3, logsec: 10, shunt: 2, meters: 1, docks: 2, cellamps: 16, act: /[?&]act\b/.test(location.search) ? 1 : 0, actamps: 1.2, actsec: 60, actspd: 100, actrev: 0 }, last = Date.now();
+  var act = { st: 0, pos: 0, a: 0, peak: 0, last: "", t: 0 };
+  function step() {
+    var now = Date.now(), dt = Math.min(2, (now - last) / 1000); last = now; var amps = 0.15;
+    tubes.forEach(function (t, k) {
+      if (k >= n) { t.mode = 0; t.trial = null; }
+      var want = t.mode === 1 ? t.pwr : t.mode === 2 ? Math.min(100, Math.max(t.min, t.tgt / t.full * 100)) : 0;
+      t.duty += (want - t.duty) * Math.min(1, dt * 1.2);
+      var flow = t.duty < 3 ? 0 : t.full * t.duty / 100 + (cfg.meters ? (Math.random() - 0.5) * 0.12 : 0);
+      t.gpm += (flow - t.gpm) * Math.min(1, dt * 1.5); if (t.gpm < 0.03) t.gpm = 0;
+      t.gal += t.gpm * dt / 60; if (t.cal) t.calp += cfg.meters ? Math.round(t.gpm / 60 * dt * t.ppg) : dt;
+      var d = t.duty / 100; amps += t.amps * (0.3 * d + 0.7 * d * d * d);
+      if (t.trial) { t.trial.sum += t.gpm; t.trial.n++; }
+    });
+    if (act.st) { act.t += dt; act.pos += (act.st === 1 ? 1 : -1) * dt / 6; act.a = act.st === 1 && act.pos > 0.7 ? 0.25 + (act.pos - 0.7) * 30 : 0.2; act.peak = Math.max(act.peak, act.a);
+      if (act.st === 1 && act.a >= cfg.actamps) { act.st = 0; act.last = "tight"; } else if (act.st === 2 && act.pos <= 0) { act.pos = 0; act.st = 0; act.last = "released"; } amps += act.a; }
+    used += amps * dt / 3600; step.amps = amps;
+  }
+  return {
+    state: function () {
+      step();
+      return { t: Math.floor(Date.now() / 1000), up: Math.floor((Date.now() - t0) / 1000), n: n, name: "TunaTubes-DEMO", ver: "demo", meters: !!cfg.meters, mute: Math.max(0, Math.round((mute - Date.now()) / 1000)),
+        noflow: cfg.noflow, fishmin: cfg.fishmin, logsec: cfg.logsec, fs: true, leak: false, hiwater: false, act: { fit: !!cfg.act, st: act.st, a: act.a, peak: act.peak, last: act.last, pause: false, rest: 0, stopA: cfg.actamps, maxS: cfg.actsec, spd: cfg.actspd, rev: !!cfg.actrev },
+        batt: { v: 13.15 - step.amps * 0.012, a: step.amps, soc: 100 * (1 - used / cfg.ah), hrs: step.amps > 0.2 ? (cfg.ah - used) / step.amps : -1, ah: cfg.ah, low: cfg.low, slow: 11.6, stop: 11.0, rel: 12.6, stage: 0, alarm: false, meas: true, shunt: cfg.shunt, docks: cfg.docks, cells: cfg.docks, cellA: cfg.cellamps, cap: false, cleak: 0 },
+        tubes: tubes.slice(0, n).map(function (t) { var o = Object.assign({}, t); o.calp = Math.round(t.calp); o.trial = t.trial ? { sp: t.trial.sp, sec: Math.floor((Date.now() - t.trial.start) / 1000), avg: t.trial.n ? t.trial.sum / t.trial.n : 0 } : null; return o; }),
+        presets: presets.map(function (p) { return Object.assign({}, p); }) };
+    },
+    post: function (path, p) {
+      var list = p.i === "all" ? tubes.slice(0, n) : p.i !== undefined ? [tubes[+p.i]] : [];
+      if (path === "/api/tube") list.forEach(function (t) { if (p.mode !== undefined) t.mode = +p.mode; if (p.pwr !== undefined) t.pwr = +p.pwr; if (p.tgt !== undefined) t.tgt = +p.tgt; });
+      if (path === "/api/preset") presets[+p.idx] = { name: p.name, gpm: +p.gpm };
+      if (path === "/api/cal") { var t = list[0]; if (p.action === "start") { t.cal = true; t.calp = 0; } else if (p.action === "stop") { t.cal = false; if (!cfg.meters) { if (t.calp > 5 && t.duty > 5) t.full = Math.min(60, Math.max(2, +p.gal / (t.calp / 60) / (t.duty / 100))); } else if (t.calp > 50 && +p.gal > 0.2) t.ppg = t.calp / +p.gal; } }
+      if (path === "/api/cfg") { ["ah", "low", "noflow", "fishmin", "logsec", "shunt", "meters", "docks", "cellamps", "act", "actamps", "actsec", "actspd", "actrev"].forEach(function (k) { if (p[k] !== undefined) cfg[k] = +p[k]; }); if (p.tubes) n = Math.min(6, Math.max(1, +p.tubes)); if (p.full) used = 0; if (p.mute) mute = Date.now() + p.mute * 1000;
+        if (list[0]) { if (p.amps !== undefined) list[0].amps = +p.amps; if (p.min !== undefined) list[0].min = +p.min; if (p.gfull) list[0].full = +p.gfull; } }
+      if (path === "/api/trial") { var u = list[0];
+        if (p.action === "start") u.trial = { sp: p.species, start: Date.now(), sum: 0, n: 0 };
+        else if (p.action === "stop" && u.trial) { var a = u.trial.n ? u.trial.sum / u.trial.n : 0;
+          trials.push([Math.floor(u.trial.start / 1000), tubes.indexOf(u) + 1, u.trial.sp, ((Date.now() - u.trial.start) / 60000).toFixed(1), a.toFixed(2), a.toFixed(2), a.toFixed(2), p.rating, String(p.notes || "").replace(/,/g, " ")].join(",")); u.trial = null; }
+        else u.trial = null; }
+      if (path === "/api/act") { if (p.action === "stop") { if (act.st) act.last = "stopped from the phone"; act.st = 0; } else { act.st = p.action === "tighten" ? 1 : 2; act.peak = 0; act.t = 0; act.last = ""; } }
+      if (path === "/api/clear" && p.what === "trials") trials = [];
+      return { ok: true };
+    },
+    trialsCsv: function () {
+      var now = Math.floor(Date.now() / 1000);
+      var sample = [[now - 90000, 1, "Bait about 2 lb", 95, 3.0, 2.9, 3.2, 2, "sluggish at the end"], [now - 86000, 2, "Bait about 2 lb", 140, 4.0, 3.8, 4.2, 4, ""],
+        [now - 80000, 3, "Bait about 2 lb", 150, 5.1, 4.9, 5.3, 5, "kicking hard"], [now - 70000, 1, "Bait about 3 lb", 120, 5.0, 4.8, 5.2, 3, ""], [now - 60000, 2, "Bait about 3 lb", 180, 6.1, 5.9, 6.3, 5, "demo data"]]
+        .map(function (r) { return r.join(","); });
+      return "h\n" + sample.concat(trials).join("\n");
+    }
+  };
+})();
+
+/* ---------------- main loop ---------------- */
+function poll() {
+  if (polling) return Promise.resolve();          // never stack requests on a slow link
+  polling = true;
+  var asked = Date.now();
+  return getState().then(function (s) {
+    if (wantFill && asked >= wantFill) { wantFill = 0; setupFilled = false; }
+    // Keep what you have just set by hand until the controller has caught up.
+    var now = Date.now();
+    if (S && S.tubes.length === s.tubes.length) s.tubes.forEach(function (t, i) {
+      if (now - (touched["mode" + i] || 0) < 2500) t.mode = S.tubes[i].mode;
+      if (now - (touched["val" + i] || 0) < 2500) { t.pwr = S.tubes[i].pwr; t.tgt = S.tubes[i].tgt; }
+    });
+    S = s; failCount = 0; everOk = true; polling = false;
+    $("dot").classList.add("on"); $("lost").hidden = true; render();
+  }).catch(function () {
+    polling = false; failCount++; $("dot").classList.remove("on");
+    if (failCount >= 3) $("lost").hidden = false;
+  });
+}
+if (demo) { $("demo").hidden = false; Array.prototype.forEach.call(document.querySelectorAll("a.btn"), function (x) { x.style.display = "none"; }); }   // nothing to download in a demo
+function syncClock() { if (!demo) post("/api/time", { t: Math.floor(Date.now() / 1000) }); }
+poll().then(function () { if (everOk) syncClock(); });
+setInterval(poll, 1000);
+setInterval(syncClock, 600000);
+</script>
+</body>
+</html>
