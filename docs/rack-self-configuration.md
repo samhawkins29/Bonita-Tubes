@@ -1,4 +1,4 @@
-# Rack self-configuration
+# Bonita Bullets: rack self-configuration
 
 Goal: nobody fills in rack details by hand. The control box works out what is fitted,
 reports it, and the app shows controls that match.

@@ -52,7 +52,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Tuna Tubes controller app.
+ * Bonita Bullets controller app (the product was first called Tuna Tubes; the package
+ * name, the APK file name and the rack's Wi-Fi name keep the old words so updates and
+ * pairing go on working).
  *
  * The controller (an ESP32 in the rack's control pod) makes its own Wi-Fi network
  * named TunaTubes-XXXX and serves its control page at http://192.168.4.1. This app
@@ -344,7 +346,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Returns the controller's name if a tuna tube controller answers on this network, else null. */
+    /** Returns the controller's name if a Bonita Bullets controller answers on this network, else null. */
     private String askName(Network n) {
         HttpURLConnection c = null;
         try {

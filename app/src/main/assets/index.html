@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c2733">
-<title>Tuna Tubes</title>
+<title>Bonita Bullets</title>
 <style>
 :root{
   --bg:#f2f5f6; --card:#ffffff; --ink:#0d2430; --mute:#5a6f7a; --line:#d5dee2;
@@ -107,7 +107,7 @@ button:disabled{opacity:.45}
 <div class="demo lost" id="lost" hidden>No connection to the controller. The numbers below are old. Pumps keep running on their last settings.</div>
 <header>
   <div class="top">
-    <h1><span class="dot" id="dot"></span><span id="podName">Tuna Tubes</span></h1>
+    <h1><span class="dot" id="dot"></span><span id="podName">Bonita Bullets</span></h1>
     <div class="sub" id="total"></div>
   </div>
   <div class="batt">
@@ -502,7 +502,7 @@ function render() {
   $("bCw").hidden = !b.cells; $("bC").textContent = b.cells + "/" + b.docks;
   $("capNote").hidden = !b.cap;
   $("capNote").textContent = b.cap ? "Pumps are held back to keep the battery under " + Math.round(b.cellA * (b.cells || b.docks)) + " A" + (b.cells && b.cells < b.docks ? " while only " + b.cells + " of " + b.docks + " cells are in." : ".") : "";
-  $("podName").textContent = S.name || "Tuna Tubes";
+  $("podName").textContent = S.name || "Bonita Bullets";
   var ac = S.act || { fit: false };
   $("actCard").hidden = !ac.fit;
   if (ac.fit) {
@@ -770,7 +770,7 @@ var Sim = (function () {
   return {
     state: function () {
       step();
-      return { t: Math.floor(Date.now() / 1000), up: Math.floor((Date.now() - t0) / 1000), n: n, name: "TunaTubes-DEMO", ver: "demo", meters: !!cfg.meters, mute: Math.max(0, Math.round((mute - Date.now()) / 1000)),
+      return { t: Math.floor(Date.now() / 1000), up: Math.floor((Date.now() - t0) / 1000), n: n, name: "Bonita Bullets test rack", ver: "demo", meters: !!cfg.meters, mute: Math.max(0, Math.round((mute - Date.now()) / 1000)),
         noflow: cfg.noflow, fishmin: cfg.fishmin, logsec: cfg.logsec, fs: true, leak: false, hiwater: false, act: { fit: !!cfg.act, st: act.st, a: act.a, peak: act.peak, last: act.last, pause: false, rest: 0, stopA: cfg.actamps, maxS: cfg.actsec, spd: cfg.actspd, rev: !!cfg.actrev },
         batt: { v: 13.15 - step.amps * 0.012, a: step.amps, soc: 100 * (1 - used / cfg.ah), hrs: step.amps > 0.2 ? (cfg.ah - used) / step.amps : -1, ah: cfg.ah, low: cfg.low, slow: 11.6, stop: 11.0, rel: 12.6, stage: 0, alarm: false, meas: true, shunt: cfg.shunt, docks: cfg.docks, cells: cfg.docks, cellA: cfg.cellamps, cap: false, cleak: 0 },
         tubes: tubes.slice(0, n).map(function (t) { var o = Object.assign({}, t); o.calp = Math.round(t.calp); o.trial = t.trial ? { sp: t.trial.sp, sec: Math.floor((Date.now() - t.trial.start) / 1000), avg: t.trial.n ? t.trial.sum / t.trial.n : 0 } : null; return o; }),

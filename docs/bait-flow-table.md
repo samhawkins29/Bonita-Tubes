@@ -1,4 +1,4 @@
-# Bait flow table
+# Bonita Bullets: bait flow table
 
 How the app picks a flow for each bait species and weight. The numbers below are produced by
 the model in `app/src/main/assets/index.html` (between `BAIT_BEGIN` and `BAIT_END`), so this

@@ -1,6 +1,12 @@
-# Bonita Tubes
+# Bonita Bullets
 
-Android app for the tuna tube flow controller: gallons per minute on each tube,
+Bonita Bullets are tuna tubes: a rack of flow-controlled tubes that sits in a live well and
+keeps big live baits breathing. The product was first called Tuna Tubes, and a few fixed
+names still say so: the download file `TunaTubes.apk`, the rack's Wi-Fi name
+`TunaTubes-XXXX`, and the app's internal package name. Those stay as they are so that
+updates install over the old app and phones still find the rack.
+
+This is the Android app for the Bonita Bullets flow controller: gallons per minute on each tube,
 per-tube flow control, bait presets, fish trials, logs and battery state, on your phone.
 
 ## Get the app on your phone
@@ -15,7 +21,7 @@ per-tube flow control, bait presets, fish trials, logs and battery state, on you
 After that the app updates itself. Each time it opens with internet it checks this
 repository's newest release, and if there is one it offers **Update now**, downloads it and
 hands it to Android to install. **Check for updates** on the opening screen does the same
-on demand. The first time, Android asks you to allow Tuna Tubes to install apps. Your
+on demand. The first time, Android asks you to allow Bonita Bullets to install apps. Your
 settings in the app are kept.
 
 Needs Android 11 or newer.

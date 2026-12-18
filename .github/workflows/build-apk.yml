@@ -72,5 +72,5 @@ jobs:
           fi
           gh release create "$TAG" TunaTubes.apk \
             --target "$GITHUB_SHA" \
-            --title "Tuna Tubes $TAG" \
+            --title "Bonita Bullets $TAG" \
             --notes "Install: open this page on the phone, tap TunaTubes.apk under Assets, then open the downloaded file. The README has the one-time \"install unknown apps\" step."
