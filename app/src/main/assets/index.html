@@ -62,6 +62,9 @@ button,select,input{font:inherit;color:inherit}
 button{background:var(--track);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-weight:600;cursor:pointer;min-height:46px}
 button.big{font-size:26px;padding:6px 0;line-height:1}
 button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.stopall{width:100%;min-height:60px;font-size:19px;font-weight:700;background:var(--bad);border-color:var(--bad);color:#fff;margin-bottom:10px}
+@media (prefers-color-scheme: dark){button.stopall{color:#1b0507}}
+.allcard select{width:100%}
 button.danger{color:var(--bad);border-color:var(--bad);background:transparent}
 button:active{filter:brightness(.92)}
 input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--accent);height:32px}
@@ -121,6 +124,10 @@ button:disabled{opacity:.45}
 
 <main>
   <section id="v-tubes" class="show">
+    <div class="card allcard">
+      <button id="allOff" class="stopall">All pumps off</button>
+      <select id="allPreset" aria-label="Preset for all tubes"></select>
+    </div>
     <div id="tubes"></div>
     <div class="card" id="actCard" hidden>
       <h3>Rack clamp</h3>
@@ -128,13 +135,6 @@ button:disabled{opacity:.45}
       <div class="two" id="actGo"><button id="actT" class="pri">Tighten</button><button id="actR">Release</button></div>
       <button id="actS" class="danger" style="width:100%;margin-top:12px" hidden>Stop</button>
       <p class="hint">Use only with the boat stopped. Tighten pushes the feet out until they press on the well, then stops by itself.</p>
-    </div>
-    <div class="card">
-      <h3>All tubes</h3>
-      <div class="grid">
-        <select id="allPreset" aria-label="Preset for all tubes"></select>
-        <button id="allOff" class="danger">All pumps off</button>
-      </div>
     </div>
   </section>
 
@@ -333,6 +333,10 @@ function wireTube(i) {
   $("rng" + i).addEventListener("input", function () { setVal(+this.value, false); });
   $("rng" + i).addEventListener("change", function () { setVal(+this.value, true); });
   $("pre" + i).addEventListener("change", function () {
+    if (this.value === "off") {
+      this.value = ""; S.tubes[i].mode = 0; touched["mode" + i] = Date.now();
+      post("/api/tube", { i: i, mode: 0 }); toast("Tube " + (i + 1) + ": pump off"); render(); return;
+    }
     var p = S.presets[+this.value]; this.value = "";
     if (!p) return;
     S.tubes[i].mode = 2; S.tubes[i].tgt = p.gpm; touched["val" + i] = touched["mode" + i] = Date.now();
@@ -341,8 +345,9 @@ function wireTube(i) {
   $("fb" + i).addEventListener("click", function () { if (S.tubes[i].trial) openOut(i); else openIn(i); });
 }
 
-function presetOptions(first) {
+function presetOptions(first, withOff) {
   var h = '<option value="">' + first + '</option>';
+  if (withOff) h += '<option value="off">Off · pump off (empty tube)</option>';
   S.presets.forEach(function (p, k) { if (p.name) h += '<option value="' + k + '">' + esc(p.name) + ' · ' + p.gpm + ' GPM</option>'; });
   return h;
 }
@@ -421,8 +426,8 @@ function render() {
   var sig = JSON.stringify(S.presets);
   if (sig !== presetSig) {
     presetSig = sig;
-    for (var k = 0; k < S.n; k++) $("pre" + k).innerHTML = presetOptions("Preset…");
-    $("allPreset").innerHTML = presetOptions("Set all tubes to…");
+    for (var k = 0; k < S.n; k++) $("pre" + k).innerHTML = presetOptions("Preset…", true);
+    $("allPreset").innerHTML = presetOptions("Set all tubes to…", true);
     renderPresetRows();
   }
   renderSetupLive();
@@ -475,6 +480,7 @@ $("outDiscard").addEventListener("click", function () {
 
 /* ---------------- all tubes ---------------- */
 $("allPreset").addEventListener("change", function () {
+  if (this.value === "off") { this.value = ""; $("allOff").click(); return; }
   var p = S.presets[+this.value]; this.value = ""; if (!p) return;
   post("/api/tube", { i: "all", mode: 2, tgt: p.gpm }).then(poll); toast("All tubes: holding " + p.gpm + " GPM");
 });
