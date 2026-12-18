@@ -3,19 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c2733">
+<meta name="theme-color" content="#082a5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bonita Bullets">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Bonita Bullets</title>
 <style>
 :root{
-  --bg:#f2f5f6; --card:#ffffff; --ink:#0d2430; --mute:#5a6f7a; --line:#d5dee2;
-  --accent:#006d8f; --accent-ink:#ffffff; --good:#12805c; --warn:#b35c00; --bad:#c0262d; --bad-bg:#fdeaea;
-  --track:#e3eaed;
+  --bg:#eef3fb; --card:#ffffff; --ink:#0a1f3d; --mute:#566a85; --line:#d3deee;
+  --accent:#0b5fd1; --accent-ink:#ffffff; --good:#12805c; --warn:#b35c00; --bad:#c0262d; --bad-bg:#fdeaea;
+  --track:#e0e8f5;   /* blue theme, the same colours as the Android app */
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#071a22; --card:#0f2a36; --ink:#eef6f8; --mute:#9bb3bd; --line:#24424f;
-    --accent:#35b8dc; --accent-ink:#04202a; --good:#4cd3a2; --warn:#ffb454; --bad:#ff7a7a; --bad-bg:#3a1418;
-    --track:#1b3b48;
+    --bg:#061226; --card:#0d2140; --ink:#eef4ff; --mute:#9db0cc; --line:#213a61;
+    --accent:#4f9dff; --accent-ink:#031530; --good:#4cd3a2; --warn:#ffb454; --bad:#ff7a7a; --bad-bg:#3a1418;
+    --track:#17305a;
   }
 }
 *{box-sizing:border-box}
@@ -112,8 +117,9 @@ button:disabled{opacity:.45}
   </div>
   <div class="batt">
     <span><b id="bV">--</b> V</span>
-    <span><b id="bS">--</b> %</span>
-    <span><b id="bH">--</b> left</span>
+    <span id="bSw"><b id="bS">--</b> %</span>
+    <span id="bHw"><b id="bH">--</b> left</span>
+    <span id="bBoat" hidden>Boat 12 V</span>
     <span><b id="bA">--</b> A <span id="bM"></span></span>
     <span id="bCw" hidden><b id="bC"></b> cells in</span>
   </div>
@@ -163,7 +169,12 @@ button:disabled{opacity:.45}
   <section id="v-setup">
     <div class="card">
       <h3>This rack</h3>
-      <div class="grid">
+      <p class="sub" id="rackFound">Asking the rack what it has…</p>
+      <p class="hint" id="rackNote" hidden></p>
+      <div class="two"><button id="rackDetect">Detect again</button><span></span></div>
+      <details id="rackHand" style="margin-top:12px">
+      <summary>Change by hand (overrides what the rack found)</summary>
+      <div class="grid" style="margin-top:10px">
         <div><label>Number of tubes</label><select id="cTubes"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
         <div><label>Flow meters fitted</label><select id="cMeters"><option value="1">Yes</option><option value="0">No (estimated)</option></select></div>
         <div><label>Battery docks</label><select id="cDocks"><option>1</option><option>2</option><option>3</option></select></div>
@@ -177,6 +188,7 @@ button:disabled{opacity:.45}
         <div><label>Servo direction</label><select id="cActR"><option value="0">Normal</option><option value="1">Reversed</option></select></div>
       </div>
       <div class="two"><button id="saveRack" class="pri">Save rack</button><span></span></div>
+      </details>
       <p class="hint" id="about"></p>
     </div>
     <div class="card">
@@ -327,7 +339,7 @@ function baitFlow(b, lb) {
 }
 function baitByKey(k) { for (var i = 0; i < BAITS.length; i++) if (BAITS[i].key === k) return BAITS[i]; return null; }
 function lbText(lb) { return lb < 1 ? "under 1 lb" : lb >= 6 ? "6 lb or more" : lb + " lb"; }
-function baitTrialName(b, lb) { return b.short + " " + (lb < 1 ? "<1 lb" : lb >= 6 ? "6+ lb" : lb + " lb"); }
+function baitTrialName(b, lb) { return b.short + " " + (lb < 1 ? "under 1 lb" : lb >= 6 ? "6+ lb" : lb + " lb"); }   // the controller drops < and > from names
 /* BAIT_END */
 
 /* ---------------- talking to the controller ---------------- */
@@ -348,6 +360,43 @@ function getTrialsCsv() {
   if (demo) return Promise.resolve(Sim.trialsCsv());
   return fetch("/trials.csv", { cache: "no-store" }).then(function (r) { return r.text(); });
 }
+
+function getRack() {
+  if (demo) return Promise.resolve(Sim.rack());
+  return fetch("/api/rack", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
+}
+
+/* ---------------- what the rack found (self-configuration, see RACK_SELF_CONFIG.md) ---------------- */
+var rackTimer = 0;
+function showRack(r) {
+  var st = r.detect.state;
+  clearTimeout(rackTimer);
+  if (st === "waiting" || st === "running") {
+    $("rackFound").textContent = "Checking each pump output. The pumps stay off for about 10 seconds.";
+    $("rackNote").hidden = true;
+    rackTimer = setTimeout(loadRack, 2000);
+    return;
+  }
+  var amps = r.outputs.filter(function (o) { return o.pump && o.amps > 0; }).map(function (o) { return o.amps; });
+  var avgA = amps.length ? amps.reduce(function (a, b) { return a + b; }, 0) / amps.length : 0;
+  var power = r.power === "boat" ? "boat 12 V" : r.power === "cells" ? "battery cells (" + r.cells + " of " + r.docks + " docks)" : "power source not known";
+  var parts = [r.tubes + " tube" + (r.tubes === 1 ? "" : "s") + (r.tubesSrc === "override" ? " (set by hand)" : r.tubesSrc === "saved" ? " (saved)" : ""),
+    r.meters ? "flow meters" : "no flow meters (GPM estimated)",
+    r.pumpModel + (avgA ? " pumps, " + avgA.toFixed(1) + " A each" : " pumps"),
+    power,
+    r.actuator ? "auto-tighten drive fitted" : "no auto-tighten drive"];
+  $("rackFound").textContent = (r.model ? r.model + ": " : "") + parts.join(" · ") + (st === "off" ? ". Checking at power-up is switched off." : ".");
+  var note = [r.detect.note ? r.detect.note.charAt(0).toUpperCase() + r.detect.note.slice(1) + "." : "",
+    r.overrides.length ? "Set by hand: " + r.overrides.join(", ") + ". Detect again goes back to what the rack finds." : ""].filter(Boolean).join(" ");
+  $("rackNote").hidden = !note; $("rackNote").textContent = note;
+}
+function loadRack() {
+  getRack().then(showRack).catch(function () { $("rackFound").textContent = "This controller does not report its setup. Use the hand settings."; $("rackHand").open = true; });
+}
+$("rackDetect").addEventListener("click", function () {
+  if (!sure("Check the rack again? Every pump stops for about 10 seconds while each output is tried, then they restart on their settings.")) return;
+  post("/api/rack", { action: "detect" }).then(function (j) { if (j.ok) { toast("Checking the rack…"); wantFill = Date.now(); setTimeout(loadRack, 300); } });
+});
 
 /* ---------------- tube cards ---------------- */
 function buildTubes(n) {
@@ -474,7 +523,7 @@ function renderTube(i, force) {
 var presetSig = "";
 function render() {
   if (!S) return;
-  if (built !== S.n) buildTubes(S.n);
+  if (built !== S.n) { buildTubes(S.n); presetSig = ""; }   // new tube cards need their bait lists filled
   var tot = 0, alarms = [];
   for (var i = 0; i < S.n; i++) {
     renderTube(i);
@@ -492,7 +541,8 @@ function render() {
   else if (S.batt.alarm) alarms.push("Battery is low (" + S.batt.v.toFixed(1) + " V).");
   if (!S.fs) alarms.push("Storage is not working: the flow log and trials are not being saved.");
   $("leakBtn").hidden = !S.leak && !S.batt.cleak; $("battBtn").hidden = S.batt.stage < 2;
-  $("total").textContent = tot.toFixed(1) + " GPM total";
+  var checking = S.rack && (S.rack.state === "running" || S.rack.state === "waiting");
+  $("total").textContent = checking ? "Checking the rack, pumps start in a few seconds…" : tot.toFixed(1) + " GPM total";
   var b = S.batt;
   $("bV").textContent = b.v.toFixed(1);
   $("bS").textContent = Math.round(b.soc);
@@ -500,6 +550,8 @@ function render() {
   $("bA").textContent = b.a.toFixed(1);
   $("bM").textContent = b.meas ? "" : "(est.)";
   $("bCw").hidden = !b.cells; $("bC").textContent = b.cells + "/" + b.docks;
+  var boat = S.power === "boat";                  // on the boat's 12 V there is no charge or hours left to show
+  $("bSw").hidden = $("bHw").hidden = boat; $("bBoat").hidden = !boat; $("bBar").parentNode.hidden = boat;
   $("capNote").hidden = !b.cap;
   $("capNote").textContent = b.cap ? "Pumps are held back to keep the battery under " + Math.round(b.cellA * (b.cells || b.docks)) + " A" + (b.cells && b.cells < b.docks ? " while only " + b.cells + " of " + b.docks + " cells are in." : ".") : "";
   $("podName").textContent = S.name || "Bonita Bullets";
@@ -689,7 +741,7 @@ function renderSetupLive() {
   $("battHint").textContent = S.batt.meas
     ? "Current is measured by the battery monitor, so charge and hours left are real readings."
     : "No battery monitor found. Voltage is not read, so the low-battery warnings and the slow and stop stages cannot work. Current is estimated from pump power, so charge and hours left are rough.";
-  $("about").textContent = (S.name || "") + " · firmware " + (S.ver || "?") + ". The tube count, meters and docks describe how this rack is built. Set them once.";
+  $("about").textContent = (S.name || "") + " · firmware " + (S.ver || "?") + ". The rack finds its own tubes, meters, pumps, drive, docks and power each time it powers up. The hand settings are only for overriding it.";
   if (!setupFilled) {
     $("cAh").value = S.batt.ah; $("cLow").value = S.batt.low; $("cSlow").value = S.batt.slow; $("cStop").value = S.batt.stop; $("cRel").value = S.batt.rel; $("cShunt").value = S.batt.shunt;
     $("cNoFlow").value = S.noflow; $("cFishMin").value = S.fishmin; $("cLog").value = S.logsec;
@@ -724,7 +776,13 @@ $("savePumps").addEventListener("click", function () {
 $("saveRack").addEventListener("click", function () {
   var n = +$("cTubes").value;
   if (n < S.n && !sure("Remove tube" + (S.n - n > 1 ? "s " + (n + 1) + " to " + S.n : " " + S.n) + " from this rack? Their pumps stop.")) return;
-  post("/api/cfg", { tubes: n, meters: $("cMeters").value, docks: $("cDocks").value, cellamps: $("cCellA").value, act: $("cAct").value, actamps: $("cActA").value, actsec: $("cActS").value, actspd: $("cActSp").value, actrev: $("cActR").value }).then(function (j) { if (j.ok) toast("Rack saved"); wantFill = Date.now(); poll(); });
+  // Only what was changed is sent, so only that becomes a hand override of what the rack found.
+  var q = { cellamps: $("cCellA").value, actamps: $("cActA").value, actsec: $("cActS").value, actspd: $("cActSp").value, actrev: $("cActR").value };
+  if (n !== S.n) q.tubes = n;
+  if ($("cMeters").value !== (S.meters ? "1" : "0")) q.meters = $("cMeters").value;
+  if (+$("cDocks").value !== S.batt.docks) q.docks = $("cDocks").value;
+  if ($("cAct").value !== (S.act && S.act.fit ? "1" : "0")) q.act = $("cAct").value;
+  post("/api/cfg", q).then(function (j) { if (j.ok) toast("Rack saved"); wantFill = Date.now(); poll(); loadRack(); });
 });
 $("clrLog").addEventListener("click", function () { if (sure("Erase the whole flow log?")) post("/api/clear", { what: "log" }).then(function () { toast("Flow log erased"); }); });
 $("clrTrials").addEventListener("click", function () { if (sure("Erase every saved trial?")) post("/api/clear", { what: "trials" }).then(function () { toast("Trials erased"); loadTrials(); }); });
@@ -735,7 +793,7 @@ document.querySelector("nav").addEventListener("click", function (e) {
   Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("sel", x === b); });
   ["tubes", "trials", "setup"].forEach(function (v) { $("v-" + v).classList.toggle("show", v === b.dataset.v); });
   if (b.dataset.v === "trials") loadTrials();
-  if (b.dataset.v === "setup") { setupFilled = false; render(); }   // fill the fields now, so a poll cannot overwrite what you start typing
+  if (b.dataset.v === "setup") { setupFilled = false; render(); loadRack(); }   // fill the fields now, so a poll cannot overwrite what you start typing
   window.scrollTo(0, 0);
 });
 
@@ -770,7 +828,7 @@ var Sim = (function () {
   return {
     state: function () {
       step();
-      return { t: Math.floor(Date.now() / 1000), up: Math.floor((Date.now() - t0) / 1000), n: n, name: "Bonita Bullets test rack", ver: "demo", meters: !!cfg.meters, mute: Math.max(0, Math.round((mute - Date.now()) / 1000)),
+      return { t: Math.floor(Date.now() / 1000), up: Math.floor((Date.now() - t0) / 1000), n: n, name: "Bonita Bullets test rack", ver: "demo", meters: !!cfg.meters, power: "boat", rack: { auto: true, state: "done", model: "Pro v1" }, mute: Math.max(0, Math.round((mute - Date.now()) / 1000)),
         noflow: cfg.noflow, fishmin: cfg.fishmin, logsec: cfg.logsec, fs: true, leak: false, hiwater: false, act: { fit: !!cfg.act, st: act.st, a: act.a, peak: act.peak, last: act.last, pause: false, rest: 0, stopA: cfg.actamps, maxS: cfg.actsec, spd: cfg.actspd, rev: !!cfg.actrev },
         batt: { v: 13.15 - step.amps * 0.012, a: step.amps, soc: 100 * (1 - used / cfg.ah), hrs: step.amps > 0.2 ? (cfg.ah - used) / step.amps : -1, ah: cfg.ah, low: cfg.low, slow: 11.6, stop: 11.0, rel: 12.6, stage: 0, alarm: false, meas: true, shunt: cfg.shunt, docks: cfg.docks, cells: cfg.docks, cellA: cfg.cellamps, cap: false, cleak: 0 },
         tubes: tubes.slice(0, n).map(function (t) { var o = Object.assign({}, t); o.calp = Math.round(t.calp); o.trial = t.trial ? { sp: t.trial.sp, sec: Math.floor((Date.now() - t.trial.start) / 1000), avg: t.trial.n ? t.trial.sum / t.trial.n : 0 } : null; return o; }),
@@ -791,6 +849,12 @@ var Sim = (function () {
       if (path === "/api/act") { if (p.action === "stop") { if (act.st) act.last = "stopped from the phone"; act.st = 0; } else { act.st = p.action === "tighten" ? 1 : 2; act.peak = 0; act.t = 0; act.last = ""; } }
       if (path === "/api/clear" && p.what === "trials") trials = [];
       return { ok: true };
+    },
+    rack: function () {
+      var outs = []; for (var k = 0; k < 6; k++) outs.push({ pump: k < n, amps: k < n ? 2.9 + k * 0.05 : 0, meter: k < n && !!cfg.meters, pulses: k < n && cfg.meters ? 18 : 0 });
+      return { schema: 1, ver: "demo", name: "Bonita Bullets test rack", model: "Pro v1", pumpModel: "Attwood T800", pumpNomAmps: 3, auto: true, detect: { state: "done", upSec: 13, note: "" },
+        tubes: n, tubesSrc: "detected", outputs: outs, meters: !!cfg.meters, actuator: !!cfg.act, docks: cfg.docks, cells: 0, battAh: cfg.ah, power: "boat", volts: 13.1,
+        sensors: { battMonitor: true, lights: true, servoCurrent: !!cfg.act, leakProbe: "unknown", highWater: "unknown" }, overrides: [] };
     },
     trialsCsv: function () {
       var now = Math.floor(Date.now() / 1000);

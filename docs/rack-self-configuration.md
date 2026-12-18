@@ -82,7 +82,12 @@ This takes about 9 seconds, then the pumps start as normal. Things that cannot b
 | `sensors` | What answered. `unknown` means the rack cannot tell whether that probe is wired |
 | `overrides` | Names of values set by hand |
 
+Firmware 0.7.0 also sends a few extra fields: `pumpNomAmps` (the pump's rated current),
+`auto` (whether the power-up check is switched on), `battAh`, a pulse count in each
+`outputs` entry, and `detect.state` can be `waiting` during the first 3 seconds.
+
 `POST /api/rack` with `action=detect` runs detection again and clears the overrides.
+`auto=0` or `auto=1` switches the power-up check off or on.
 
 `GET /api/state` (the once-a-second readout) also gains `power` and `rack: {auto, state}`.
 Its existing fields keep their meaning, so an older page still works on newer firmware.
@@ -109,5 +114,6 @@ Its existing fields keep their meaning, so an older page still works on newer fi
 
 ## Status
 
-Designed 2026-12-18. The firmware side is being built as controller firmware 0.7.0. Nothing
-here has run on hardware yet.
+Designed 2026-12-18 and built the same day as controller firmware 0.7.0, tested against
+simulated pumps only. The app's Test mode shows it on a simulated rack: open Setup and look
+at "This rack". Nothing here has run on hardware yet.
