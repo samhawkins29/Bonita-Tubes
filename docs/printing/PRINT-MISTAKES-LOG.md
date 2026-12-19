@@ -47,6 +47,11 @@ Rule: no plate is released until every check in the "Release checks" list at the
 - **Answer to "should I glue it":** no. The joints must come apart; the ribs do the holding.
 - **Rule:** fits get tested on a small coupon (plate 00) before any big plate. Targets now come from measured prints, not just CAD numbers.
 
+## M-008 Fit coupon C3 carrier slice "empty initial layer / floating regions" (r5 plate 00, 2026-12-19)
+- **Cause:** the carrier slice was turned to the real carrier's print orientation, which balanced it on the curved edge of its cylinder: only 1-2 mm² touched the bed.
+- **Fix (r5b):** it now lies flat on its cut face (423 mm² on the bed). Every other coupon piece was checked and sits flat (418-1,450 mm² first layer). Every object on every plate was checked too: none has less than 60 mm² on the first layer.
+- **Rule:** before files go out, every object must have a real first-layer footprint (checked by script: `check_bed_contact`) and must slice in Bambu Studio with no empty-layer, floating or cantilever warnings. Turning a part "like the real one" never overrides sitting flat on the bed.
+
 ## Fit coupon (plate 00, new in r5)
 A small plate (about 61 g, roughly 1-1.5 h by my estimate; Bambu Studio gives the real time) with a slice of every printed sliding, turning or bolted fit. Print it, test each piece below, and report before printing 02 onward.
 - **C1 socket band:** use it with the **old tabbed spigot** from plate 01. It should go down, twist, then push into the lock with light resistance and no rattle.
@@ -70,6 +75,6 @@ A small plate (about 61 g, roughly 1-1.5 h by my estimate; Bambu Studio gives th
 1. Every mating pair in the assembled rack: 0 interference, and minimum gap at or above the target (`check_fits_source.py`, lever open and locked).
 2. Every moving joint simulated through its motion (bayonet slide/twist/drop, lever sweep).
 3. Clearance targets for ASA on the 0.6 nozzle (measured on prints r4/r5): twist lock 0.25 radial with crush ribs; printed sliding or turning on printed 0.4-0.45 mm per side; printed on metal or PVC ≥ 0.25 mm; epoxy joints 0.2-0.25 mm; screw clearance holes ≥ +0.3 mm radial.
-4. The slicer shows no floating or cantilever warnings.
+4. Every object has a first-layer footprint (script) and the slicer shows no empty-layer, floating or cantilever warnings.
 5. The fit coupon (plate 00) passes before any long plate.
 6. ASA is dried (80 °C, 8 h) before every long plate.
