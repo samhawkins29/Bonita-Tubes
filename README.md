@@ -96,3 +96,9 @@ Release builds are signed with a key held in the repository's Actions secret
 only lets a new version install over an old one when both carry the same key, so keep it.
 
 To build on a PC instead: install Android Studio, open this folder, and run the `app` configuration.
+
+## Printing the rack
+
+Print order, what every printed part is for, and the Pro settings: [docs/printing/PRINT-ORDER.md](docs/printing/PRINT-ORDER.md).
+Every print problem so far, with its cause, fix and the rule that prevents it: [docs/printing/PRINT-MISTAKES-LOG.md](docs/printing/PRINT-MISTAKES-LOG.md).
+Print the fit coupon (plate 00) and dry the ASA before any big plate.
