@@ -78,13 +78,43 @@ Rule: no plate is released until every check in the "Release checks" list at the
 - M5 thumb screws must be 25 mm (20 mm stops 0.2 mm short of the post nut). M5 nuts must be plain hex (the 4 mm slot won't take a nyloc). Pump cradle thumbscrews must be 3/4 in (1 in sticks 2.9 mm out under the base). The hub collar cross-bolt must be M4 x 80 (x 70 ends 2.5 mm short of the nut).
 - Rule: work out every bolt length from the CAD stack (parts + washer + nut + 1 to 3 mm), never copy it from an older list.
 
-## Fit coupon (plate 00, new in r5)
-A small plate (about 61 g, roughly 1-1.5 h by my estimate; Bambu Studio gives the real time) with a slice of every printed sliding, turning or bolted fit. Print it, test each piece below, and report before printing 02 onward.
-- **C1 socket band:** use it with the **old tabbed spigot** from plate 01. It should go down, twist, then push into the lock with light resistance and no rattle.
-- **C2 frame bore slice + C3 carrier slice:** the carrier slides through the bore and its post runs in the slot, smooth with no wobble.
-- **C4 hub journal slice + C5 frame centre ring:** the journal turns freely in the ring without rocking.
-- **C6 hub collar ring:** slides onto the journal slice with light resistance.
-- **C7 tab:** a 1/4 in bolt goes through the big hole by hand and a #8 screw through the small one.
+## M-014 Hub flanges were printed in mid-air (plate 04, found in the r8 back-check, never printed)
+- Cause: the hub had two wide flat flanges (16-19 mm wide rings, 3,700 and 4,300 mm2) starting in mid-air with no supports, plus a 51 mm flat bridge under the stop disc. The link bolts clamp on those faces. They would have printed as drooping spaghetti.
+- Fix: the hub is now two parts. The hub keeps the upper flange, with a 45 deg cone under it and under the stop disc. The lower flange is a separate flat ring (new part on plate 04) that slips over the journal (0.25 radial) against a 2 mm shoulder and is clamped by the four 1/4-20 flat-head link bolts. The nylocs now sit captive in slots in the hub.
+- Rule: run the layer-by-layer support check on every part. No mating or clamping face may sit on a bridge, an overhang past 45 deg or supports.
+
+## M-015 Carrier sliding body floated above the bed (plate 04 and old coupon C3)
+- Cause: the carrier was laid on its post, so the round sliding body started 4.4 mm above the bed with nothing under it. The old coupon C3 was also not printed the way the real part is, so it could not have caught this.
+- Fix: a 0.8 mm flat on the carrier's -y side (away from the lock stop) and the part prints on that flat (bed contact 952 mm2). Coupon K2/K3 print the same way.
+- Rule: coupon pieces print in the same orientation as the real part. Every part needs real bed contact under its main body, not just a footprint.
+
+## M-016 Flat ledges on tube and post parts (plates 08a, 09, 11)
+- Cause: the upper tube's 3 mm shoulder (the face that sits on the brace frame), the foot's 2.9 mm sleeve step and the post's fillet (6.5 mm past the foot) were flat overhangs.
+- Fix: 45 deg cones instead of flat steps. The frame's tube holes got a matching countersink, and the tube's up-and-down play in the frame went from 1.0 to 0.4 mm. Post fillet clipped to the foot.
+- Rule: any step wider than 1.5 mm that faces the bed becomes a 45 deg cone or chamfer.
+
+## M-017 Shrink ignored where a printed part meets a bought part (plates 04, 05, 08a, 09, 10)
+- Cause: clearances were set as if both parts shrink together. ASA shrinks about 0.4 %; PVC pipe, 316 tube and StarBoard do not. The 4 in pipe sleeve (0.20 radial in CAD) would have printed as a press fit that needs a mallet. The crown socket, the leg plugs (welded tube ID varies 15.4-16.1), the lever key slot and the StarBoard screw holes (frame shrinks about 0.6 mm across the posts) had the same fault.
+- Fix: pipe sleeve 0.6 radial with six crush ribs and a lead-in; crown 0.45 with four ribs; leg plugs with four crush ribs; key slot 13.4; StarBoard holes 7 mm (9/32 in), drilled last or marked from the posts.
+- Rule: printed-on-bought fits are sized for the printed part after shrink and the bought part's full tolerance. Use crush ribs where the joint must be snug without glue.
+
+## M-018 M5 nut slot had no height margin (plate 08a)
+- Cause: slot 4.0 mm tall for a 4.0 mm nut (some M5 nuts are 4.7), under a bridged roof that sags.
+- Fix: slot 8.5 x 5.0 mm.
+- Rule: nut slots get +0.5 mm on height and +0.25 per flat, and are on the coupon gauge bar.
+
+## M-019 No lead-in where a part enters from the bed side (plates 01, 09, 10, 11)
+- Cause: spigot tips and sleeve mouths were sharp at the bed. Brim stubs and the squashed first layer sit exactly where the parts must enter each other.
+- Fix: 0.8 mm chamfer on the spigot tip, 1 mm on the sleeve mouths, chamfers on the hub ring, collar and frame centre hole.
+- Rule: every mating edge on the bed gets a 0.5-1 mm chamfer.
+
+## M-020 File faults found by the best-practices check (plates 01, 03, 07, 08a)
+- Faults: the two posts on 08a overlapped each other on the plate; the brace frame carried four loose 17 mm chips; plate 01's leg-bore block had loose slivers; the wing nut and the adapter barb rings were not one closed solid.
+- Fix: all corrected. The builder now refuses any object that is not one watertight body, and checks plate overlap and the bed window.
+- Rule: release checks 8-11 below.
+
+## Fit coupon (plate 00, rebuilt in r8)
+Twelve small pieces (K1-K12, about 50 g) with a slice of every printed sliding, turning, pushed-on or bolted fit, each printed the way the real part is. The piece-by-piece guide and the caliper steps are in FIT-TABLE.md. Plate 00b retests the lock seat; plate 00c tests the nozzle snap and the overflow thread. Print 00 and report before printing 02 onward.
 
 ## Earlier setup issues (2026-12-18, before the first print)
 - **E-1 Files set up for the wrong nozzle and colour.** Built for the left nozzle in white, but the AMS feeds the right nozzle and blue was loaded. Rebuilt for the right nozzle and Bambu ASA blue. *Rule:* confirm the nozzle the AMS feeds, the loaded filament and the nozzle size before building files.
@@ -95,7 +125,10 @@ A small plate (about 61 g, roughly 1-1.5 h by my estimate; Bambu Studio gives th
 
 ## Open items (not yet fixed)
 - **Centre adapter (07):** its 1 in side hose barb passes 0.1 mm from two base collars, so a 1 in hose cannot fit between them. It's only needed for an off-centre drain. Don't use it until Ben's drain position is known.
-- **StarBoard tube holes:** the drawing leaves 0.2 mm per side. Cut on the line and sand to fit.
+- **StarBoard tube holes:** 110 mm for a 108.6 mm tube (0.7 per side). Cut on the line.
+- **Two-piece hub (M-014):** needs Samuel's OK and a strength recheck of the ring and its four bolts.
+- **T800 pump:** the datasheet says 94 mm wide and the cradle bore is 100 mm. Try a real pump in 06a before printing 06b.
+- **Insert-core ring ledges (07) and the carrier post side face:** small bridges left as they are; watch them on the first print.
 
 ## Release checks (run before any plate is sent)
 1. Every mating pair in the assembled rack: 0 interference, and minimum gap at or above the target (`check_fits_source.py`, lever open and locked).
@@ -104,4 +137,8 @@ A small plate (about 61 g, roughly 1-1.5 h by my estimate; Bambu Studio gives th
 4. Every object has a first-layer footprint (script) and the slicer shows no empty-layer, floating or cantilever warnings.
 5. The fit coupon (plate 00) passes before any long plate.
 6. ASA is dried (80 °C, 8 h) before every long plate.
-7. FIT-TABLE.md is regenerated and shows no FAIL.
+7. FIT-TABLE.md is regenerated and shows no FAIL, and its coupon column says which joints are proven on a real print.
+8. Layer-by-layer support check (`r8_floatcheck_source.py`): no mating or clamping face on a bridge, overhang or island.
+9. Every object is one watertight body after export (`r8_verify_source.py`), with a plain-English name.
+10. No two objects overlap on a plate, and everything sits inside the bed window.
+11. Printed-on-bought fits are checked at 0.2-0.6 % shrink and the bought part's tolerance. Coupon pieces print in the real part's orientation, and the plate carries a shrink bar.

@@ -1,8 +1,23 @@
-TUNA TUBE PRO v1 - PRINT ORDER  (r7, 2026-12-19)
+# Bonita Bullets Pro v1 print order (r8)
+
+```text
+BONITA BULLETS PRO v1 - PRINT ORDER  (r8, 2026-12-19)
 Bambu Lab H2D, RIGHT nozzle 0.6 mm, Bambu ASA BLUE from the AMS.
 Pro v1 = 3/4 in 316 tube legs, PVC SDR 35 lower tubes, 1/2 in StarBoard top plate, boat 12 V.
 Every file is already in print orientation: do not re-orient. Sliced time in Bambu Studio is the real number.
 Before printing anything: read PRINT-MISTAKES-LOG.md (what went wrong on the first plate and what changed).
+
+WHAT CHANGED IN r8 (full back-check of every slot, channel, lock and bolt; see FIT-TABLE.md, log M-014..M-020)
+  NOTHING IS TO BE PRINTED UNTIL SAMUEL SAYS GO. Print order: dry ASA, 00 coupon (+ 00b lock band), report, then 02 onward.
+  04 hub is now TWO parts: hub + a flat lower flange ring (the old one-piece hub had flanges printed in mid-air).
+     Carriers print on a new small flat. Leg plugs have crush ribs. Lever key slot 13.4 mm.
+  03 frame: countersunk tube holes (upper tubes now sit on a cone, 0.4 mm play), loose chips removed.
+  09/10 PVC feet + heads: pipe sleeve opened to 0.6 mm with six crush ribs (push on by hand, then G/flex).
+  11 upper tubes: cone shoulder, chamfered tip.  05 crown: crush ribs.  06 cradles: more room over the tongue.
+  08a posts: no longer overlap on the plate, M5 nut slot 8.5 x 5.0, fillet trimmed.
+  09/10/11 are split: print ONE first (09a/10a/11a), try it on the pipe/base/frame, then the other three.
+  New coupon 00 (K1-K12) and optional 00c (snap + thread). Unchanged: 00b, 01r, 02, 08b.
+  Old r7 files are in _r7-backup. Do not print them.
 
 WHAT CHANGED IN r7: hardware fits. 04 hub: countersink for 1/4-20 x 1-1/2 316 FLAT-head bolts from below,
   nylocs on top (M-011). 08a posts: counterbore for washer + nyloc; 1/4-20 x 2 in bolts go up from below (M-012).
@@ -24,31 +39,35 @@ WHAT CHANGED IN r4 (after the first fit test jammed)
   Slicer: nozzle 255 C (first layer 260), retraction 1.2 mm, scarf seam on outer walls, seam at the back.
   Unchanged parts: 07, 08a, 08b, 11 and the spigot/DTP clip in 01.
 
- #    File                                 Print?
- 00   00_FIT_COUPON_print_before_big_plates.3mf   YES, FIRST (after drying the ASA). ~61 g. Slices of every fit;
-                                           C1 is tested with your OLD tabbed spigot from plate 01.
- 00b  00b_LOCK_BAND_ONLY_retest.3mf       r6 lock seat retest: C1 band only, test with your old spigot, then go to 02.
- 01r  01r_REPRINT_socket_only.3mf          Optional: full-height socket, if you want it beyond the coupon band.
- 01   01_fit_test_PRINT_FIRST.3mf          Full fit test, only if you want fresh copies of everything.
- 02   02_base.3mf                          after the coupon passes
+ #    File                                          Print?
+ 00   00_FIT_COUPON_print_before_big_plates.3mf     FIRST (after drying the ASA). ~50 g, 12 pieces K1-K12.
+ 00b  00b_LOCK_BAND_ONLY_retest.3mf                 with 00: lock band, test with your OLD tabbed spigot.
+ 00c  00c_FIT_COUPON_snap_and_thread_extras.3mf     optional, ~26 g: nozzle insert snap + overflow thread.
+ 01r  01r_REPRINT_socket_only.3mf                   optional: full-height socket.
+ 01   01_fit_test_PRINT_FIRST.3mf                   optional: fresh full fit test (spigot now has a chamfered tip).
+ 02   02_base.3mf                                   after the coupon passes
  03   03_brace_frame.3mf
- 04   04_hub_links_carriers_leg_plugs.3mf
+ 04   04_hub_ring_links_carriers_leg_plugs.3mf
  05   05_hub_collar_overflow_crown.3mf
- 06a  06a_pump_cradle_ONE_fit_check.3mf    drop a real Tsunami T800 in before printing 06b
+ 06a  06a_pump_cradle_ONE_fit_check.3mf             drop a real Tsunami T800 in before printing 06b
  06b  06b_pump_cradles_other_3.3mf
- 07   07_overflow_kit.3mf                  see the note on the centre adapter below
+ 07   07_overflow_kit.3mf                           see the note on the centre adapter below
  08a  08a_starboard_plate_posts_x4.3mf
  08b  08b_cord_clamp_rim_saddle.3mf
- 09   09_pvc_tube_feet_x4.3mf
- 10   10_pvc_tube_heads_x4.3mf
- 11   11_upper_tubes_x4.3mf
+ 09a  09a_pvc_tube_foot_ONE_first.3mf               try it on the real pipe and in the base, then 09b
+ 09b  09b_pvc_tube_feet_other_3.3mf
+ 10a  10a_pvc_tube_head_ONE_first.3mf               try it on the real pipe, then 10b
+ 10b  10b_pvc_tube_heads_other_3.3mf
+ 11a  11a_upper_tube_ONE_first.3mf                  try it in a head and through the frame, then 11b
+ 11b  11b_upper_tubes_other_3.3mf
 
 WHAT EVERY PART IS FOR
- 00 fit coupon (test pieces; throw away after). See PRINT-MISTAKES-LOG.md "Fit coupon" for each test.
-   C1 socket band = short slotted ring; test with the old tabbed spigot (push into the lock, light grip).
-   C2 + C3 = slice of the brace frame's leg bore + slice of a carrier: carrier slides, post runs in the slot.
-   C4 + C5 = hub journal slice turns inside the frame centre ring.   C6 = hub collar slips onto C4.
-   C7 = tab: 1/4 in bolt and #8 screw go through by hand.
+ 00 fit coupon (test pieces; throw away after). FIT-TABLE.md has the test for each piece.
+   K1 frame leg-bore slice | K2 carrier slice (as designed) | K3 carrier slice (tight, notched) | K4 hub journal slice
+   K5 frame centre ring | K6 hub collar ring | K7 hub flange ring slice | K8 bolt/nut/key gauge bar
+   K9 4 in PVC sleeve ring | K10 overflow crown socket ring | K11 leg plug stub | K12 150 mm shrink bar (measure it)
+ 00b lock band = short slotted ring; test with the old tabbed spigot (push into the lock, light grip, no rattle).
+ 00c X1 foot funnel piece + X2 19 mm nozzle insert (should click in), X3 thread stub + X4 nut ring (spin on by hand).
  01 / 01r  fit test (test pieces, not rack parts; throw away after)
    ring with tabs (spigot)      = the bottom end of a tube. Its 3 tabs go into the socket's slots.
    ring with slots (socket)     = the top of a tube / the base collar. TEST: tabs slide straight down,
@@ -64,6 +83,11 @@ WHAT EVERY PART IS FOR
  03 brace frame                 square frame that clamps round the 4 tube heads; carries the 4 legs that
                                 push out to the well walls.
  04 hub                         the turning centre of the lever brace (turn it with the key from the top).
+    hub ring (NEW)              flat lower flange. BEFORE the hub goes into the frame: slip the ring up onto the
+                                hub from below until it seats on the shoulder (pointer notch to the hub's mark),
+                                put the four links between ring and hub flange, and bolt through with the four
+                                1/4-20 x 1-1/2 flat-head bolts from below (heads flush in the ring). The nylocs
+                                slide into the slots in the hub. Then drop the hub through the frame.
     links x4                    connect the hub to the carriers; turning the hub pushes the legs out.
     carriers x4                 slide in the frame's 4 bores; each pushes one leg.
     leg plugs inner x4          epoxy into the inner end of each 316 leg tube (spring seat).
@@ -84,7 +108,7 @@ WHAT EVERY PART IS FOR
  08b cord clamp + rim saddle    clamp the boat 12 V cord under the plate; the saddle protects the cord where
                                 it goes over the well rim.
  09 feet x4                     bottom of each lower tube: twist-lock spigot + water funnel; the PVC pipe is
-                                glued (G/flex) into its top sleeve.
+                                pushed onto crush ribs in its top sleeve, then G/flex.
  10 heads x4                    top of each lower tube: glued onto the PVC pipe, twist-lock socket for the
                                 upper tube on top.
  11 upper tubes x4              top section with the overflow slots (weirs); its rim sits flush with the plate.
@@ -92,8 +116,8 @@ WHAT EVERY PART IS FOR
 BUY / CUT
   4 in SDR 35 PVC (ASTM D3034, OD 107.06 mm): 4 pieces x 223.7 mm (8.81 in), square cut, deburred.
      If already cut at 226.9 mm: sand a 3.3 mm x 45 deg chamfer on the OUTSIDE edge of the top end.
-  StarBoard 29 x 18.5 in ellipse. Cut tube holes on the line, then sand until each tube drops in
-     (the drawing leaves only 0.2 mm per side).
+  StarBoard 29 x 18.5 in ellipse. Tube holes 110 mm: cut on the line (0.7 mm per side).
+     Drill the four M5 screw holes 9/32 in (7 mm) LAST, marked from the printed posts on the assembled frame.
   3/4 in 316 tube legs: 2 x E235, 1 x E110, 1 x E85; 3 in rubber foot pads; 1/4 in 316 bolts for the brace.
 
 PRO SETTINGS (baked into every file; presets "Tuna ASA Pro 0.6" + "Tuna ASA Pro" to import)
@@ -105,3 +129,4 @@ PRO SETTINGS (baked into every file; presets "Tuna ASA Pro 0.6" + "Tuna ASA Pro"
   Filament: DRY 80 C for 8 h before the coupon and every long plate (fuzzy cobweb strings = damp ASA;
   if the coupon still strings, dry again rather than changing settings).
   After each plate: 20 min cool-down with the door shut before opening.
+```
