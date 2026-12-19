@@ -52,6 +52,11 @@ Rule: no plate is released until every check in the "Release checks" list at the
 - **Fix (r5b):** it now lies flat on its cut face (423 mm² on the bed). Every other coupon piece was checked and sits flat (418-1,450 mm² first layer). Every object on every plate was checked too: none has less than 60 mm² on the first layer.
 - **Rule:** before files go out, every object must have a real first-layer footprint (checked by script: `check_bed_contact`) and must slice in Bambu Studio with no empty-layer, floating or cantilever warnings. Turning a part "like the real one" never overrides sitting flat on the bed.
 
+## M-009 Two bolt holes too tight for 0.6-nozzle ASA (found building the fit table, r5c)
+- **Cause:** the M4 cross-bolt holes in the hub and collar had 0.25 radial clearance, and the 3/8 in stud bore in the outer leg plugs had 0.24. A 0.6 nozzle prints holes slightly undersize.
+- **Fix:** opened to 0.4 and 0.39 radial (plates 04, 05).
+- **Rule:** every joint is in FIT-TABLE.md with both dimensions, the gap and the target. A FAIL blocks release.
+
 ## Fit coupon (plate 00, new in r5)
 A small plate (about 61 g, roughly 1-1.5 h by my estimate; Bambu Studio gives the real time) with a slice of every printed sliding, turning or bolted fit. Print it, test each piece below, and report before printing 02 onward.
 - **C1 socket band:** use it with the **old tabbed spigot** from plate 01. It should go down, twist, then push into the lock with light resistance and no rattle.
@@ -78,3 +83,4 @@ A small plate (about 61 g, roughly 1-1.5 h by my estimate; Bambu Studio gives th
 4. Every object has a first-layer footprint (script) and the slicer shows no empty-layer, floating or cantilever warnings.
 5. The fit coupon (plate 00) passes before any long plate.
 6. ASA is dried (80 °C, 8 h) before every long plate.
+7. FIT-TABLE.md is regenerated and shows no FAIL.

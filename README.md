@@ -101,4 +101,5 @@ To build on a PC instead: install Android Studio, open this folder, and run the 
 
 Print order, what every printed part is for, and the Pro settings: [docs/printing/PRINT-ORDER.md](docs/printing/PRINT-ORDER.md).
 Every print problem so far, with its cause, fix and the rule that prevents it: [docs/printing/PRINT-MISTAKES-LOG.md](docs/printing/PRINT-MISTAKES-LOG.md).
+Every locking and mating joint with both dimensions, the gap and pass/fail: [docs/printing/FIT-TABLE.md](docs/printing/FIT-TABLE.md).
 Print the fit coupon (plate 00) and dry the ASA before any big plate.
