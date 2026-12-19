@@ -1,13 +1,12 @@
-# Pro v1 print order and what every part is for
-
-Copy of `PRINT-ORDER.txt` from the Bambu Studio project pack (r6, 2026-12-19). Read [PRINT-MISTAKES-LOG.md](PRINT-MISTAKES-LOG.md) before printing.
-
-```text
-TUNA TUBE PRO v1 - PRINT ORDER  (r6, 2026-12-19)
+TUNA TUBE PRO v1 - PRINT ORDER  (r7, 2026-12-19)
 Bambu Lab H2D, RIGHT nozzle 0.6 mm, Bambu ASA BLUE from the AMS.
 Pro v1 = 3/4 in 316 tube legs, PVC SDR 35 lower tubes, 1/2 in StarBoard top plate, boat 12 V.
 Every file is already in print orientation: do not re-orient. Sliced time in Bambu Studio is the real number.
 Before printing anything: read PRINT-MISTAKES-LOG.md (what went wrong on the first plate and what changed).
+
+WHAT CHANGED IN r7: hardware fits. 04 hub: countersink for 1/4-20 x 1-1/2 316 FLAT-head bolts from below,
+  nylocs on top (M-011). 08a posts: counterbore for washer + nyloc; 1/4-20 x 2 in bolts go up from below (M-012).
+  Hardware list corrected (M-013). Nothing else changed.
 
 WHAT CHANGED IN r6: lock seat snugger (stronger side ribs, radial tip ribs, 0.1 mm floor gap).
   Slide/twist/unlock unchanged. Files: 00, 00b, 01, 01r, 02, 10.
@@ -106,4 +105,3 @@ PRO SETTINGS (baked into every file; presets "Tuna ASA Pro 0.6" + "Tuna ASA Pro"
   Filament: DRY 80 C for 8 h before the coupon and every long plate (fuzzy cobweb strings = damp ASA;
   if the coupon still strings, dry again rather than changing settings).
   After each plate: 20 min cool-down with the door shut before opening.
-```

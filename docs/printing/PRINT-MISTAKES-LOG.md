@@ -64,6 +64,20 @@ Rule: no plate is released until every check in the "Release checks" list at the
 - **Retest:** print 00b_LOCK_BAND_ONLY_retest (C1 alone) and try it with the old spigot before 02.
 - **Rule:** tighten only the zone that showed play, and re-simulate the full motion so nothing else changes.
 
+## M-011 Hub link bolts had no room under the hub (plate 04, found building Ben's hardware list, r7)
+- Cause: the lower hub flange sits only 0.5 mm above the frame top. Any bolt head or nut under it hit the frame (about 3,700 mm3 per angle). The audit only checked printed parts, not the steel hardware.
+- Fix: the lower flange now has a countersink, so a 1/4-20 x 1-1/2 in 316 flat-head bolt comes up from below and sits flush. The nyloc goes on top of the upper flange, in a small relief cut into the hub ring. Checked at -50, -25, 0 and +6 deg: 0 overlap with the frame or the hub.
+- Rule: the fit audit must include every bolt head, nut and washer as solid bodies, at every lever angle.
+
+## M-012 Top-plate post bolts could not seat (plate 08a, r7)
+- Cause: the bolt holes sit 17 mm (X posts) and 22 mm (Y posts) from the post centre. A 7/16 in head or nut there overlapped the post body and its fillet, leaving no flat face.
+- Fix: a 1/4-20 x 2 in hex bolt now goes up from below, with its head locked in the frame's existing hex pocket. The washer and nyloc sit in a 16.8 mm counterbore in the post foot (floor 5 mm above the frame), open to the side for a 7/16 in wrench. Checked: 0 overlap; the bolt end is 3.3 mm above the nut.
+- Rule: same as M-011. Also check that every fastener has a flat seat and room for a tool.
+
+## M-013 Hardware sizes in the old list were wrong (v7 list vs current CAD, r7)
+- M5 thumb screws must be 25 mm (20 mm stops 0.2 mm short of the post nut). M5 nuts must be plain hex (the 4 mm slot won't take a nyloc). Pump cradle thumbscrews must be 3/4 in (1 in sticks 2.9 mm out under the base). The hub collar cross-bolt must be M4 x 80 (x 70 ends 2.5 mm short of the nut).
+- Rule: work out every bolt length from the CAD stack (parts + washer + nut + 1 to 3 mm), never copy it from an older list.
+
 ## Fit coupon (plate 00, new in r5)
 A small plate (about 61 g, roughly 1-1.5 h by my estimate; Bambu Studio gives the real time) with a slice of every printed sliding, turning or bolted fit. Print it, test each piece below, and report before printing 02 onward.
 - **C1 socket band:** use it with the **old tabbed spigot** from plate 01. It should go down, twist, then push into the lock with light resistance and no rattle.
