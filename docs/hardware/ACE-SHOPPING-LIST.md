@@ -8,6 +8,9 @@ Pro v1 parts list. Counts include 1 or 2 spares. This replaces the hardware rows
 zinc, galvanized, chrome, "18-8", "304" or "A2": they rust or stain in salt water. If the store
 has no 316 in a size, skip it and order online (marked **ONLINE?** = Ace usually doesn't stock it).
 
+Prefer to order it all online? See [ONE-STOP-CARTS.md](ONE-STOP-CARTS.md): the same list as ready-made carts,
+plus the pumps, electronics and wiring.
+
 ## 1. Plumbing aisle (PVC and hose)
 
 - [ ] **1 x 4 in SDR 35 PVC sewer pipe, 10 ft.** Must say ASTM D3034 (or SDR 35). Outside 4.215 in
