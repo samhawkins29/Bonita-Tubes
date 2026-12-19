@@ -28,6 +28,7 @@ page).
 | iPhone web app | https://samhawkins29.github.io/Bonita-Tubes/ |
 | How the app picks flow per bait | [docs/bait-flow-table.md](docs/bait-flow-table.md) |
 | How the rack tells the app its setup | [docs/rack-self-configuration.md](docs/rack-self-configuration.md) |
+| Hardware store checklist (Pro v1, checked 19 Dec) | [docs/hardware/ACE-SHOPPING-LIST.md](docs/hardware/ACE-SHOPPING-LIST.md) |
 | Teamwork rules (branches, pull requests, logs) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Open pull requests (work in progress) | https://github.com/samhawkins29/Bonita-Tubes/pulls |
 | Claude Code on the web (your Claude, on this repo) | https://claude.ai/code |
