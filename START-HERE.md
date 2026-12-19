@@ -15,6 +15,7 @@ page).
 
 | What | Link |
 |---|---|
+| This checklist as a phone page (tick boxes) | https://claude.ai/artifact/AsgrxFMhMUZGGBMBrGZKqm (opens once Sam shares it) |
 | This repository (the shared master copy) | https://github.com/samhawkins29/Bonita-Tubes |
 | Accept your invite (after Sam adds you) | https://github.com/samhawkins29/Bonita-Tubes/invitations |
 | Printing docs: print order, fit table, print-mistakes log | https://github.com/samhawkins29/Bonita-Tubes/tree/printing-docs/docs/printing |
