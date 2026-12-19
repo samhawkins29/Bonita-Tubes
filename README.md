@@ -1,5 +1,7 @@
 # Bonita Bullets
 
+**Working on this with us? Start with [START-HERE.md](START-HERE.md)** (checklist and every link), then [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Bonita Bullets are tuna tubes: a rack of flow-controlled tubes that sits in a live well and
 keeps big live baits breathing. The product was first called Tuna Tubes, and a few fixed
 names still say so: the download file `TunaTubes.apk`, the rack's Wi-Fi name
