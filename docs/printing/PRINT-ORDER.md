@@ -1,13 +1,16 @@
 # Pro v1 print order and what every part is for
 
-Copy of `PRINT-ORDER.txt` from the Bambu Studio project pack (r5, 2026-12-19). Read [PRINT-MISTAKES-LOG.md](PRINT-MISTAKES-LOG.md) before printing.
+Copy of `PRINT-ORDER.txt` from the Bambu Studio project pack (r6, 2026-12-19). Read [PRINT-MISTAKES-LOG.md](PRINT-MISTAKES-LOG.md) before printing.
 
 ```text
-TUNA TUBE PRO v1 - PRINT ORDER  (r5, 2026-12-19)
+TUNA TUBE PRO v1 - PRINT ORDER  (r6, 2026-12-19)
 Bambu Lab H2D, RIGHT nozzle 0.6 mm, Bambu ASA BLUE from the AMS.
 Pro v1 = 3/4 in 316 tube legs, PVC SDR 35 lower tubes, 1/2 in StarBoard top plate, boat 12 V.
 Every file is already in print orientation: do not re-orient. Sliced time in Bambu Studio is the real number.
 Before printing anything: read PRINT-MISTAKES-LOG.md (what went wrong on the first plate and what changed).
+
+WHAT CHANGED IN r6: lock seat snugger (stronger side ribs, radial tip ribs, 0.1 mm floor gap).
+  Slide/twist/unlock unchanged. Files: 00, 00b, 01, 01r, 02, 10.
 
 WHAT CHANGED IN r5 (after the r4 fit test: fit good, lock loose, heavy stringing)
   Twist lock tightened (0.25 radial, 0.45 side, 0.35 vertical) + crush ribs that grip the tab in the lock:
@@ -25,6 +28,7 @@ WHAT CHANGED IN r4 (after the first fit test jammed)
  #    File                                 Print?
  00   00_FIT_COUPON_print_before_big_plates.3mf   YES, FIRST (after drying the ASA). ~61 g. Slices of every fit;
                                            C1 is tested with your OLD tabbed spigot from plate 01.
+ 00b  00b_LOCK_BAND_ONLY_retest.3mf       r6 lock seat retest: C1 band only, test with your old spigot, then go to 02.
  01r  01r_REPRINT_socket_only.3mf          Optional: full-height socket, if you want it beyond the coupon band.
  01   01_fit_test_PRINT_FIRST.3mf          Full fit test, only if you want fresh copies of everything.
  02   02_base.3mf                          after the coupon passes

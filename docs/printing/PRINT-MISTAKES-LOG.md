@@ -57,6 +57,13 @@ Rule: no plate is released until every check in the "Release checks" list at the
 - **Fix:** opened to 0.4 and 0.39 radial (plates 04, 05).
 - **Rule:** every joint is in FIT-TABLE.md with both dimensions, the gap and the target. A FAIL blocks release.
 
+## M-010 Lock seat still had a little play (coupon C1, 2026-12-19)
+- **Seen:** C1 slid in, twisted and locked well and didn't come out easily, but there was slight play once seated.
+- **Cause:** the 0.2 mm side ribs print a little soft, the tab had 0.35 mm free below it, and nothing took up the 0.75 mm radial gap at the tab tip.
+- **Fix (r6):** side ribs 0.3 mm per side, two radial ribs on the notch back wall pressing the tab tip (0.15 mm), notch floor gap 0.1 mm. All of it sits below the twist slot, so slide-in, twist and unlock feel the same. Simulated: 0 contact on the slide and twist, grip builds over the last 2 mm of the drop (to 1.75 mm³). Affects 01/01r socket, 02 base, 10 heads.
+- **Retest:** print 00b_LOCK_BAND_ONLY_retest (C1 alone) and try it with the old spigot before 02.
+- **Rule:** tighten only the zone that showed play, and re-simulate the full motion so nothing else changes.
+
 ## Fit coupon (plate 00, new in r5)
 A small plate (about 61 g, roughly 1-1.5 h by my estimate; Bambu Studio gives the real time) with a slice of every printed sliding, turning or bolted fit. Print it, test each piece below, and report before printing 02 onward.
 - **C1 socket band:** use it with the **old tabbed spigot** from plate 01. It should go down, twist, then push into the lock with light resistance and no rattle.

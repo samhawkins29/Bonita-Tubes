@@ -1,8 +1,10 @@
-# Pro v1 fit table: every locking and mating joint (r5c, 2026-12-19)
+# Pro v1 fit table: every locking and mating joint (r6, 2026-12-19)
 
 The numbers come straight from the CAD (`fit_table_source.py`) and were cross-checked against the full-assembly interference audit (`check_fits_source.py`, lever open and locked: no unintended contact). "Gap per side" is clearance on each side (radial for round parts). A negative gap is intended grip.
 
-**27 of 27 checked joints pass.** Two joints depend on parts nobody has measured yet (DTP plugs, T800 pump) and are marked UNVERIFIED until you test them with the real parts.
+**29 of 29 checked joints pass.** Two joints depend on parts nobody has measured yet (DTP plugs, T800 pump) and are marked UNVERIFIED until you test them with the real parts.
+
+r6 (after the coupon: lock seat had a little play): side crush ribs 0.2 → 0.3 mm per side, two new radial ribs against the tab tip (0.15 mm), notch floor gap 0.35 → 0.1 mm. These act only in the last ~2 mm of the drop, so slide-in, twist and unlock are unchanged (simulated). Retest with 00b (lock band only) and your old spigot.
 
 r5c fixes made while building this table: M4 cross-bolt holes in the hub and collar opened from 0.25 to 0.4 radial, and the 3/8 in stud bore in the outer leg plugs opened from 0.24 to 0.39 radial (plate 04 and 05 files updated).
 
@@ -12,7 +14,9 @@ r5c fixes made while building this table: M4 cross-bolt holes in the hub and col
 | Twist lock tab width | tab width | 12.00 | slot width | 12.90 | +0.45 | 0.40-0.50 per side | PASS | Tab width on old spigot; slot width on C1 |
 | Twist lock tab height | tab height | 6.00 | twist slot height | 6.70 | +0.35 | 0.30-0.45 each face | PASS | Tab height; slot height at outer wall on C1 |
 | Twist lock tab tip | tab tip dia | 112.00 | slot bottom dia | 113.50 | +0.75 | >= 0.5 radial | PASS | - |
-| Lock crush ribs (grip) | tab width | 12.00 | width between ribs | 11.60 | -0.20 (grip) | 0.15-0.25 interference per side | PASS | Width between the two ribs in a C1 notch |
+| Lock crush ribs (grip) | tab width | 12.00 | width between ribs | 11.40 | -0.30 (grip) | 0.25-0.35 interference per side (r6, after coupon play) | PASS | Width between the two ribs in a C1 notch |
+| Lock radial ribs on tab tip (seat only) | tab tip dia | 112.00 | dia across ribs | 111.70 | -0.15 (grip) | 0.10-0.20 interference radial | PASS | - |
+| Lock seat floor (locked, vertical) | tab bottom | - | notch floor | - | +0.10 | 0.05-0.15 | PASS | - |
 | Lock drop (lift to unlock) | - | - | - | - | +3.00 | 3 mm | PASS | - |
 | Carrier in frame bore | carrier dia | 19.15 | bore dia | 20.05 | +0.45 | 0.40-0.50 radial | PASS | C3 round body dia; C2 bore dia (side to side) |
 | Carrier post in frame slot | post width | 12.00 | slot width | 12.90 | +0.45 | 0.40-0.50 per side | PASS | C3 post width; C2 slot width |
