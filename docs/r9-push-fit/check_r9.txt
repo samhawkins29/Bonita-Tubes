@@ -1,0 +1,46 @@
+== Interference (mm3; 0 = clear) ==
+nose tubes vs base (O-ring not modelled; shoulder-on-countersink is line contact): 0.0
+upper tubes vs nose tubes: 4.24  (intended: crush-rib grip only, 6 ribs x 4 tubes)
+nose tube vs nose tube (neighbours): 0.0
+frame vs nose tubes: 0.0   frame vs upper tubes: 0.0   lever mechanism vs tubes: 0.0
+  lever at -50 deg: mechanism vs tubes 0.0
+  lever at -15 deg: mechanism vs tubes 0.0
+  lever at +0 deg: mechanism vs tubes 0.0
+pump cradles vs base: 0.0  vs nose tubes: 0.0   pumps vs base: 0.0  vs nose tubes: 0.0
+overflow (adapter + pipe + crown) vs base: 0.0  vs tubes: 0.0
+brain cradle vs base 0.0 tubes 0.0 pump cradles 0.0 pumps 0.0 brace (open+locked, longest legs) 0.0
+4 in WTE (200 mm tube, ~245 assembled, assumed) vs tubes 0.0 base 0.0 pumps 0.0 brace 0.0 cradle 0.0; grown 4 mm vs tubes 0.0; top cap 293 mm = 197 mm under the plate top
+
+== Seated nose in socket: radial gaps along the spigot (CAD, per side) ==
+min radial gap spigot lands vs socket (excluding the 45 deg seat): 0.450 mm (seat cone touches by design)
+lands vs detent ridge while pushing in: 0.45 mm radial (target >= 0.35 after print)
+
+== O-ring gland (AS568-333 EPDM 70A, ID 62.87, CS 5.33) ==
+stretch on the groove 2.5 %  (target 1-5 %)
+squeeze nominal 13.9 %, as printed 14.6-17.8 %  (static seal target 10-25 %; low end keeps the push force down)
+squeeze while crossing the 0.3 ridge: 19.6 % nominal, up to 23.5 % as printed (keep < 30 %)
+gland fill 54 %  (keep < 85 %)
+free O-ring OD on the spigot 74.97 mm; lead-in starts at 75.57; seal bore 73.5
+push force estimate (unmeasured): 9-23 lbf greased with silicone, about 1.5x that crossing the ridge
+
+== Top socket crush ribs (upper tube push-in) ==
+upper spigot 108.0 in socket 108.5: wall gap +0.25, rib grip 0.10 CAD, 0.10-0.28 as printed (rib tips are a "hole": come out 0.03-0.13 further in; spigot 0-0.05 big per side)
+
+== Print-support audit (faces facing down steeper than 45 deg, above the bed) ==
+nose tube, printed upside down (rim on bed): 364 mm2 overhang (z 26.6-284.5)
+base, upright: 458 mm2 overhang (z 8.4-42.6)
+upper tube, upright (r8 orientation): 330 mm2 overhang (z 146.2-147.0)
+  (spoke bars across the throat print as short 36 mm bridges in the nose; barb roots as on r8)
+
+== Volumes and print time (Claude estimate from mesh volume, 42 g/h on 0.6, ASA 1.07 g/cm3; Bambu Studio gives the real time) ==
+  r8 02 base                          721 cm3   18.4 h
+  r8 09 PVC feet x4                   466 cm3   11.9 h
+  r8 10 PVC heads x4                  518 cm3   13.2 h
+  r8 11 upper tubes x4               1021 cm3   26.0 h
+  r9 base (new)                      1078 cm3   27.5 h
+  r9 brain cradle (new)               282 cm3    7.2 h
+  r9 nose tubes x4 (new, one piece)    2331 cm3   59.4 h
+  r9 upper tubes x4 (lugs removed)    1019 cm3   26.0 h
+  change: +1984 cm3 = +50.6 h of printing (and no PVC cutting, gluing or #8 screws)
+nose tube height 287 mm (H2D max Z 325), max dia 122.5; 4 fit on one plate in a 2x2 at 128 mm pitch: True
+base footprint 298 x 291 mm incl. tongues/barbs; r8 298 x 291
