@@ -1,3 +1,5 @@
+> **SUPERSEDED 2026-12-20 by [r9b smooth tubes](../r9b-smooth-tubes/R9B-SMOOTH-TUBE-DESIGN.md).** Kept for history.
+
 # Bonita Bullets Pro v1, r9: fish-shaped push-fit tubes (DRAFT, 2026-12-20)
 
 **Status: design + paper fit check done. NOT released for print.** Print only the two coupon plates (00d, 00e) first.

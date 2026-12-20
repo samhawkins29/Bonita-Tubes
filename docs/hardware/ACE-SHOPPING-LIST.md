@@ -1,7 +1,7 @@
-# Bonita Bullets Pro v1 (r9 push-fit): complete hardware list for Ben
+# Bonita Bullets Pro v1 (r9b smooth tubes): complete hardware list for Ben
 
-**DRAFT for Samuel to review. Not sent to Ben yet.** Checked 20 Dec 2026 against the r9 CAD (fish-shaped push-fit
-tubes, `tuna-tubes/r9-push-fit/`) and the unchanged r8 brace, plate and cradles. Counts include 1 or 2 spares.
+**DRAFT for Samuel to review. Not sent to Ben yet.** Checked 20 Dec 2026 against the r9b CAD (round smooth PVC tubes,
+silicone nose inserts, push-fit base, `tuna-tubes/r9b-smooth-tubes/`) and the unchanged r8 brace, plate and cradles. Counts include 1 or 2 spares.
 Replaces the 19 Dec r7 list (`docs/hardware/ACE-SHOPPING-LIST.md` on main).
 
 Not on this list: the controller ("brain") electronics, its watertight tube, sensors, wiring, cord and breaker.
@@ -14,9 +14,11 @@ chrome, "18-8", "304" or "A2". If the store has no 316 in a size, order online (
 
 - [ ] **4 x Attwood Tsunami T800 aerator pump, 12 V (5608-7).** One per tube. (+1 spare motor cartridge 5622-6 if you want an offshore spare.)
 - [ ] **1 x 1-1/4 in Schedule 40 PVC pipe, 2 ft.** The rack's overflow pipe.
+- [ ] **1 x 4 in SDR 35 PVC sewer pipe, 10 ft** (need about 4.1 ft). Must say ASTM D3034 (or SDR 35); outside 4.215 in
+  (107 mm), caliper 106.5-107.5 mm. NOT Schedule 40, NOT foam-core, NOT thin D2729. This is the smooth inside the fish
+  touches, so pick a clean, unscratched length. Cut later: **4 x 112.5 mm (lower) and 4 x 203.0 mm (upper)**.
 - [ ] **12 ft of 3/4 in ID reinforced (braided) clear vinyl or silicone hose.** Pump to the base barb (through the flow meter if the brain uses one).
 - [ ] **20 x hose clamps for 3/4 in hose, ALL 316 (band AND screw).** 16 + 4 spares. The label must say 316 or "all stainless". **ONLINE?**
-- ~~4 in SDR 35 PVC sewer pipe~~ **no longer needed** (r9 lower tubes are printed in one piece).
 
 ## 2. Push-fit seals (NEW in r9)
 
@@ -37,11 +39,11 @@ chrome, "18-8", "304" or "A2". If the store has no 316 in a size, order online (
 - [ ] **2 x M4 x 80 mm bolt + 2 x M4 nyloc nut.** Pins the hub collar (1 + spare). M4 x 75 is OK, x 70 is too short. **ONLINE?**
 - [ ] **6 x M5 x 25 mm knurled thumb screw.** StarBoard plate to the 4 posts. **ONLINE?**
 - [ ] **6 x M5 plain hex nut, NOT nyloc,** 4.0 mm thick or less (slides into the post slot).
+- [ ] **20 x #8 x 1/2 in pan head sheet-metal screw.** 2 per glued PVC joint (8 joints = 16) + 4 spares. The upper pipes are NOT screwed (push-in, removable).
 - [ ] **3 x #10 x 1/2 in pan head sheet-metal screw.** Cord clamp under the plate (2).
 - [ ] **10 x 3/8-16 hex nut.** Foot pad studs, 2 per leg (8).
 - [ ] **6 x 316 compression spring, OD 10 mm max (3/8 in ideal), free length about 3/4 in (19 mm), squeezes to under 14 mm.**
   One behind each leg (4) + 2 spares. **ONLINE?**
-- ~~20 x #8 x 1/2 in pan head screws~~ **no longer needed** (they only held the PVC joints).
 
 ## 4. Rubber, feet and straps
 
@@ -51,10 +53,20 @@ chrome, "18-8", "304" or "A2". If the store has no 316 in a size, order online (
 
 ## 5. Glue
 
-- [ ] **1 x West System G/flex 650 epoxy (8 oz kit).** Now only for the printed plugs in the 316 leg tubes (no more PVC joints). A small kit is plenty.
+- [ ] **1 x West System G/flex 650 epoxy (8 oz kit).** Lower PVC pipes into the printed feet and heads, and the printed plugs into the 316 leg tubes.
 - [ ] 80 grit sandpaper and denatured alcohol.
 
-## 6. Not at Ace: order online
+## 6. Silicone nose inserts (NEW in r9b, order online)
+
+- [ ] **3 x Smooth-On Mold Star 30, Trial Unit (2 lb each).** Platinum silicone, Shore 30A, mixes 1:1 by volume.
+  About $37 each on shop.smooth-on.com. One full set (4 tubes x S/M/L = 12 inserts) needs about 1.9 kg. Two units
+  are enough for L + M only.
+- [ ] **1 x Smooth-On Ease Release 200** (mold release spray).
+- [ ] **1 x Smooth-On XTC-3D** (brush-on coat for the printed mold cores, so the insert comes out glossy).
+- [ ] Mixing cups, stir sticks, nitrile gloves.
+- [ ] **1 x 316 stainless rod, 1/4 in x 36 in.** Bend a 15 mm L-foot on one end to make the insert hook.
+
+## 7. Not at Ace: order online
 
 - [ ] **3 ft of 316 tube, 3/4 in OD x 0.065 in wall** (exactly 0.065). Cut 235, 235, 110 and 85 mm (665 mm). McMaster-Carr or OnlineMetals.
 - [ ] **Lever key:** 316 flat bar 1/2 in thick x 1-1/4 in, about 3 in long for the blade, on a 316 T-handle about 16 in across. Fabricator or a 316 T-handle tool.
@@ -62,17 +74,19 @@ chrome, "18-8", "304" or "A2". If the store has no 316 in a size, order online (
 
 ## What changed from the r7 list (and why)
 
-| r7 list | r9 | Why |
+| r7 list | r9b | Why |
 |---|---|---|
-| 4 in SDR 35 PVC pipe, 10 ft | removed | Lower tubes are printed in one piece; the fish taper left only an 87 mm pipe stub |
-| 20 x #8 x 1/2 screws | removed | They only held the PVC joints |
+| PVC cut 4 x 223.7 mm | 4 x 112.5 + 4 x 203.0 mm | Upper tubes are PVC now too: smooth inside where the fish touches |
 | - | 6 x AS568-333 EPDM O-rings + silicone grease | New push-fit bottom joint (seal + firm push + click) |
+| - | Mold Star 30 x3, Ease Release, XTC-3D, 316 rod | Silicone nose inserts per bait size + removal hook |
 | 6 x 1/4-20 x 3/4 thumb screws | 8 | Brain cradle bolts to the base with 2 more |
 | 24 nylocs | 26 | Same reason |
 | 4 cam straps | 6 | 2 hold the brain's 4 in tube |
-| G/flex for PVC + leg plugs | leg plugs only | No PVC joints |
 
 Everything else (brace, plate, leg and pad hardware) is unchanged because those parts did not change.
 
+Tools Ben may need: 1 in hole saw or step bit + 1/4 in pilot drill (weir holes, through the printed jig), deburring
+tool and 220 grit paper (round every PVC edge the fish can touch), fine-tooth saw + miter box (square pipe cuts).
+
 **Rule:** bolt lengths come from the CAD stack, never from an older list. If a part changes, update this file in the
-same commit. The one-stop online carts (`ONE-STOP-CARTS.md`) still show the r7 list; refresh them after Samuel OKs r9.
+same commit. The one-stop online carts (`ONE-STOP-CARTS.md`) still show the r7 list; refresh them after Samuel OKs r9b.
