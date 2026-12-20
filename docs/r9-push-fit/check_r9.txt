@@ -9,7 +9,7 @@ frame vs nose tubes: 0.0   frame vs upper tubes: 0.0   lever mechanism vs tubes:
 pump cradles vs base: 0.0  vs nose tubes: 0.0   pumps vs base: 0.0  vs nose tubes: 0.0
 overflow (adapter + pipe + crown) vs base: 0.0  vs tubes: 0.0
 brain cradle vs base 0.0 tubes 0.0 pump cradles 0.0 pumps 0.0 brace (open+locked, longest legs) 0.0
-4 in WTE (200 mm tube, ~245 assembled, assumed) vs tubes 0.0 base 0.0 pumps 0.0 brace 0.0 cradle 0.0; grown 4 mm vs tubes 0.0; top cap 293 mm = 197 mm under the plate top
+4 in WTE (200 mm tube, 236 mm cap to cap) vs tubes 0.0 base 0.0 pumps 0.0 brace 0.0 cradle 0.0; grown 4 mm vs tubes 0.0; top cap 296 mm = 194 mm under the plate top
 
 == Seated nose in socket: radial gaps along the spigot (CAD, per side) ==
 min radial gap spigot lands vs socket (excluding the 45 deg seat): 0.450 mm (seat cone touches by design)
@@ -38,9 +38,9 @@ upper tube, upright (r8 orientation): 330 mm2 overhang (z 146.2-147.0)
   r8 10 PVC heads x4                  518 cm3   13.2 h
   r8 11 upper tubes x4               1021 cm3   26.0 h
   r9 base (new)                      1078 cm3   27.5 h
-  r9 brain cradle (new)               282 cm3    7.2 h
+  r9 brain cradle (new)               261 cm3    6.6 h
   r9 nose tubes x4 (new, one piece)    2331 cm3   59.4 h
   r9 upper tubes x4 (lugs removed)    1019 cm3   26.0 h
-  change: +1984 cm3 = +50.6 h of printing (and no PVC cutting, gluing or #8 screws)
+  change: +1963 cm3 = +50.0 h of printing (and no PVC cutting, gluing or #8 screws)
 nose tube height 287 mm (H2D max Z 325), max dia 122.5; 4 fit on one plate in a 2x2 at 128 mm pitch: True
 base footprint 298 x 291 mm incl. tongues/barbs; r8 298 x 291

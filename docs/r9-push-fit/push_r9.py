@@ -254,8 +254,8 @@ def place(pieces, spacing=6.0, W=300.0):
 # 4 in tubes come in 200/300/400 mm. Assembled length of the 200 mm version is NOT on the datasheet: ~245 mm assumed here.
 WTE_R = 114.3 / 2
 WTE_YC = 172.0               # enclosure centre on the +Y axis (clear of tube bodies 11.6 mm, of the rim collars 4.7 mm)
-WTE_Z0 = 48.0                # bottom end-cap face: 48 mm bay under it for penetrators and cable bends (cables leave sideways)
-WTE_L = 245.0                # ASSUMED assembled length, 200 mm tube; top cap ~293 mm = 197 mm (7.8 in) under the plate top
+WTE_Z0 = 60.0                # bottom end-cap face: 60 mm bay (brain thread: 7 mm pump cables need 30-40 mm bend radius under ~20 mm penetrator heads)
+WTE_L = 236.0                # cap face to cap face, 200 mm tube (brain thread, from BR part dimensions); top cap 296 mm, antenna penetrator head to ~316
 WTE_CLR = 0.6                # radial, printed cradle round a bought (non-shrinking) aluminium/acrylic part
 
 
@@ -278,8 +278,15 @@ def brain_cradle():
     for zc in (WTE_Z0 + 40, WTE_Z0 + 170):                                     # two 1 in cam-strap slots each side
         for sx in (-1, 1):
             c -= R.box(sx * ro - 4 if sx > 0 else -ro - 3, WTE_YC - 3, zc, sx * ro + 3 if sx > 0 else -ro + 4, WTE_YC + 3, zc + 27)
-    for sx in (-1, 1):                                                          # cable windows from the penetrator bay
-        c -= R.box(sx * 20 - 25 if sx > 0 else -45, WTE_YC - 80, 8, sx * 45 if sx > 0 else -20 + 25 - 25, WTE_YC + 80, WTE_Z0 - 8)
+    # cable windows out of the penetrator bay: big round-cornered slots on both sides and the outboard face (r12 corners)
+    def rslot(p0, p1, r, axis):
+        a = Manifold.cylinder(300, r, r, 48)
+        a = a.rotate((0, 90, 0)).translate((-150, 0, 0)) if axis == 'x' else a.rotate((90, 0, 0)).translate((0, 150, 0))
+        return (a.translate((0, p0[0], p0[1])) + a.translate((0, p1[0], p1[1])) + a.translate((0, p0[0], p1[1])) + a.translate((0, p1[0], p0[1]))).hull() if axis == 'x' else \
+               (a.translate((p0[0], 0, p0[1])) + a.translate((p1[0], 0, p1[1])) + a.translate((p0[0], 0, p1[1])) + a.translate((p1[0], 0, p0[1]))).hull()
+    shell = cyl(400, ro + 1.0, z=-1).translate((0, WTE_YC, 0))                                # windows cut the shell only, never the tabs
+    c -= rslot((WTE_YC - 40 + 12, 6 + 12), (WTE_YC + 40 - 12, WTE_Z0 - 6 - 12), 12, 'x') ^ shell   # both sides (along x)
+    c -= rslot((-40 + 12, 6 + 12), (40 - 12, WTE_Z0 - 6 - 12), 12, 'y').translate((0, WTE_YC, 0)) ^ shell   # inboard wall
     c -= R.keepout(R.TONGUES['pod'])
     c -= R.screw_holes(R.TONGUES['pod'])
     return max(c.decompose(), key=lambda m: m.volume())

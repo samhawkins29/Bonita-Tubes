@@ -52,8 +52,8 @@ the lower tube in one piece and **drops the 4 in SDR 35 pipe, the #8 screws and 
 | base | 18.4 h | 27.5 h |
 | lower tubes (feet + heads / nose tubes) | 25.1 h | 59.4 h |
 | upper tubes | 26.0 h | 26.0 h |
-| brain cradle | - | 7.2 h |
-| **change** | | **+50.6 h**: Pro v1 goes from ~115 h to ~165 h |
+| brain cradle | - | 6.6 h |
+| **change** | | **+50 h**: Pro v1 goes from ~115 h to ~165 h |
 
 Thick zones (base bosses, the bottom of the nose) get infill in the slicer, so the real number should come in lower.
 Bambu Studio gives the real time. 4 nose tubes fit on one plate (2 x 2).
@@ -95,19 +95,20 @@ All clear (0 mm3): nose tubes vs base, neighbours, frame, lever mechanism, pump 
 4 in tube vs all of those. Upper vs nose = 4.2 mm3 total, the intended crush-rib grip. Script: `check_r9.py`,
 output `check_r9.txt`.
 
-## Brain mount (constraint from the brain thread)
+## Brain mount (constraint from the brain thread, updated 05:00 UTC)
 
-- Blue Robotics 4 in WTE (datasheet RevC.5, May 2026): flange OD 114.3, end caps OD 108, 4 in tubes come 200/300/400 mm.
-- Stands upright on the +Y side at (0, 172), bottom cap at 48 mm (48 mm bay under it for the penetrators; cables leave
-  through side windows), top cap ~293 mm = **7.8 in under the plate top** (needs 10 in or less: OK).
-- **Only the 200 mm tube fits here.** A 300 mm tube's top would hit the brace frame (317 mm). The assembled length
-  (~245 mm) is assumed; the datasheet does not give it. Check it on the real part.
-- Printed cradle (inboard half-shell, seat lip under the cap rim, two 1 in cam straps) bolts to the two +Y base tongues
-  the r8 pod cradle used, with the same 1/4-20 x 3/4 thumb screws as the pump cradles.
-- Antenna/top penetrator: keep it at least 35 mm off centre, away from the +Y brace bar (bar is 35 mm wide over the
-  tube at 317-357 mm).
-- The enclosure reaches y = 229 mm. The well size is still an estimate; check the +Y wall clearance with the cardboard
-  trim template before printing the cradle.
+- Blue Robotics 4 in WTE, **200 mm tube**, 236 mm cap face to cap face (brain thread, from BR part dimensions; flange OD 114.3).
+- Stands upright on the +Y side at (0, 172). **Bottom cap at 60 mm**: a 60 mm bay under it for the 18-hole M10 bottom cap
+  (penetrator heads ~20 mm, 7 mm pump cables need 30-40 mm bend radius). Cables leave through round-cornered (r12)
+  windows on both sides and the inboard face, 80 x 42 mm each.
+- Top cap at 296 mm = **7.6 in under the plate top** (limit 10 in: OK). Antenna penetrator alone on the top cap, 35 mm
+  off centre: its head (to ~316 mm) and a lead straight up to the plate clear the brace bar, end blocks and plate posts
+  (checked in CAD).
+- A 300 mm tube does not fit here (it would hit the brace frame at 317 mm).
+- Printed cradle (inboard half-shell up to 260 mm, seat lip under the bottom cap rim, two 1 in cam straps) bolts to the two
+  +Y base tongues the r8 pod cradle used, with the same 1/4-20 x 3/4 thumb screws as the pump cradles. ~261 cm3, ~6.6 h.
+- The enclosure reaches y = 229 mm. The well size is still an estimate; check the +Y wall with the cardboard trim template
+  before printing the cradle.
 
 ## Coupons (print these first; Claude estimate ~2-3 h for 00d, ~1.5-2 h for 00e, about 128 g + 86 g)
 
@@ -131,7 +132,7 @@ Old coupon pieces that no longer matter: K9 (PVC sleeve), 00b (lock band), 01/01
   only the O-ring crosses the ridge.
 - **M-023** A taper inside a PVC tube leaves an 87 mm pipe stub between two printed sleeves. Fix: one-piece printed
   lower tube, PVC dropped.
-- **M-024** A tall brain tube under the brace would hit the frame. Fix: 200 mm tube only, top cap checked at 293 mm.
+- **M-024** A tall brain tube under the brace would hit the frame. Fix: 200 mm tube only, top cap 296 mm, antenna head and lead checked against the brace and posts.
 
 ## Open items
 
@@ -139,7 +140,7 @@ Old coupon pieces that no longer matter: K9 (PVC sleeve), 00b (lock band), 01/01
 2. Print 00d + 00e, report ridge and rib feel; real squeeze and shrink (K12) numbers.
 3. Robustness recheck at 80 mph for push-fit retention (frame-wedge load path) before big plates.
 4. Nozzle inserts (07) must be redrawn for the 56 mm nose bore; overflow, cradles unchanged.
-5. Real assembled length of the 4 in WTE and the +Y wall clearance.
+5. +Y wall clearance for the brain tube (well size still estimated).
 6. Assembly guide, Ben docs and the one-stop carts refresh after Samuel's OK.
 
 Files: `/mnt/project-files/tuna-tubes/r9-push-fit/` (coupon 3MFs, draft STLs marked NOT FOR PRINT, `push_r9.py` CAD,

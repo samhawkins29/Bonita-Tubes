@@ -40,7 +40,7 @@ rep.append(f'overflow (adapter + pipe + crown) vs base: {iv(ov, base)}  vs tubes
 c = P.brain_cradle(); w = P.wte()
 M0 = U([m.translate((0, 0, A.Z_COL)) for n, m, g, cc in A.brace_mech(R.TH_OPEN, L=R.LEG_LENGTHS[-1])[0]] + [m.translate((0, 0, A.Z_COL)) for n, m, g, cc in mech])
 rep.append(f'brain cradle vs base {iv(c, base)} tubes {iv(c, NO + UPS)} pump cradles {iv(c, cr)} pumps {iv(c, pu)} brace (open+locked, longest legs) {iv(c, M0)}')
-rep.append(f'4 in WTE (200 mm tube, ~245 assembled, assumed) vs tubes {iv(w, NO + UPS)} base {iv(w, base)} pumps {iv(w, pu)} brace {iv(w, M0)} cradle {iv(w, c)}; '
+rep.append(f'4 in WTE (200 mm tube, 236 mm cap to cap) vs tubes {iv(w, NO + UPS)} base {iv(w, base)} pumps {iv(w, pu)} brace {iv(w, M0)} cradle {iv(w, c)}; '
            f'grown 4 mm vs tubes {iv(Manifold.cylinder(P.WTE_L, P.WTE_R + 4, P.WTE_R + 4, 128).translate((0, P.WTE_YC, P.WTE_Z0)), NO + UPS)}; top cap {P.WTE_Z0 + P.WTE_L:.0f} mm = {490 - P.WTE_Z0 - P.WTE_L:.0f} mm under the plate top')
 rep.append('\n== Seated nose in socket: radial gaps along the spigot (CAD, per side) ==')
 prof, top = P.socket_profile()
