@@ -12,12 +12,12 @@ chrome, "18-8", "304" or "A2". If the store has no 316 in a size, order online (
 
 ## 1. Pumps and plumbing
 
-- [ ] **4 x Attwood Tsunami T800 aerator pump, 12 V (5608-7).** One per tube. (+1 spare motor cartridge 5622-6 if you want an offshore spare.)
-- [ ] **1 x 1-1/4 in Schedule 40 PVC pipe, 2 ft.** The rack's overflow pipe.
+- [ ] **4 x Attwood Tsunami T800 aerator pump, 12 V (5608-7).** One per tube. Do NOT fit its spray/aerator head: it puts air in the water. (+1 spare motor cartridge 5622-6 if you want an offshore spare.)
+- [ ] **1 x 1-1/4 in Schedule 40 PVC pipe, 2 ft.** The rack's overflow pipe. Cut 372 mm (14-5/8 in): the well now runs higher so the tube outlets sit under water (no bubbles).
 - [ ] **1 x 4 in SDR 35 PVC sewer pipe, 10 ft** (need about 4.1 ft). Must say ASTM D3034 (or SDR 35); outside 4.215 in
   (107 mm), caliper 106.5-107.5 mm. NOT Schedule 40, NOT foam-core, NOT thin D2729. This is the smooth inside the fish
   touches, so pick a clean, unscratched length. Cut later: **4 x 112.5 mm (lower) and 4 x 203.0 mm (upper)**.
-- [ ] **12 ft of 3/4 in ID reinforced (braided) clear vinyl or silicone hose.** Pump to the base barb (through the flow meter if the brain uses one).
+- [ ] **12 ft of 3/4 in ID reinforced (braided) clear vinyl or silicone hose.** Pump to the base barb (through the flow meter if the brain uses one). Route each hose downhill from the pump to the barb, with no loop higher than the pump.
 - [ ] **20 x hose clamps for 3/4 in hose, ALL 316 (band AND screw).** 16 + 4 spares. The label must say 316 or "all stainless". **ONLINE?**
 
 ## 2. Push-fit seals (NEW in r9)
@@ -85,7 +85,7 @@ chrome, "18-8", "304" or "A2". If the store has no 316 in a size, order online (
 
 Everything else (brace, plate, leg and pad hardware) is unchanged because those parts did not change.
 
-Tools Ben may need: 1 in hole saw or step bit + 1/4 in pilot drill (weir holes, through the printed jig), deburring
+Tools Ben may need: **3/4 in** hole saw or step bit + 1/4 in pilot drill (10 outlet holes per upper pipe, through the printed jig), deburring
 tool and 220 grit paper (round every PVC edge the fish can touch), fine-tooth saw + miter box (square pipe cuts).
 
 **Rule:** bolt lengths come from the CAD stack, never from an older list. If a part changes, update this file in the

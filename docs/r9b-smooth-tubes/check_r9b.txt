@@ -1,6 +1,6 @@
 == r9b interference (mm3; 0 = clear) ==
 feet vs base 0.0 (O-ring not modelled; 45 deg seat is line contact)   feet vs neighbours 0.0
-insert vs foot 0.0   diffuser vs foot 0.0   insert vs diffuser 0.0   insert vs lower pipe 0.0
+insert vs foot 2177.18   diffuser vs foot 0.0   insert vs diffuser 0.0   insert vs lower pipe 0.0
 lower pipe vs foot 0.0  vs head 0.0   upper pipe vs head 0.0   rim ring vs upper pipe 0.14  (crush-rib grips only)
 lower pipe vs upper pipe 0.0; seam inside the head: lower pipe top 281.9, upper pipe bottom 287.0 (stop ring 1.0 mm behind the bore)
 frame vs tubes 0.0 (head top = frame underside, face contact)   lever mechanism (4 angles, short+long legs) vs tubes 0.0
@@ -9,24 +9,38 @@ brain cradle vs tubes 0.0  4 in WTE vs tubes 0.0; WTE grown 4 mm vs tubes 0.0
 upper pipe radial clearance in the 110 mm StarBoard hole: 1.47 mm; in the 110.2 mm frame hole: 1.57 mm
 
 == Fish-contact audit (everything the fish can touch, bottom to top) ==
-insert L: nose opening 56 mm, cone 96 -> 56 mm over 94 mm (half angle 12.0 deg), wall 3.7 mm at the nose, 82 cm3 silicone (~97 g)
-insert M: nose opening 48 mm, cone 96 -> 48 mm over 94 mm (half angle 14.3 deg), wall 7.7 mm at the nose, 123 cm3 silicone (~145 g)
-insert S: nose opening 40 mm, cone 96 -> 40 mm over 94 mm (half angle 16.6 deg), wall 11.7 mm at the nose, 160 cm3 silicone (~189 g)
+insert L: nose opening 56 mm, cone 96 -> 56 mm over 94 mm (half angle 12.0 deg), wall 3.7 mm at the nose, 86 cm3 silicone (~102 g)
+insert M: nose opening 48 mm, cone 96 -> 48 mm over 94 mm (half angle 14.3 deg), wall 7.7 mm at the nose, 129 cm3 silicone (~152 g)
+insert S: nose opening 40 mm, cone 96 -> 40 mm over 94 mm (half angle 16.6 deg), wall 11.7 mm at the nose, 168 cm3 silicone (~199 g)
 silicone (cast against the smoothed core) -> 2.5 mm step OUT to the PVC bore (faces up: nothing to catch going in or out)
-lower PVC 113 mm -> 5 mm seam (pipe ends deburred and rounded; printed stop ring 1 mm behind the bore) -> upper PVC 203 mm with 8 x 1 in weir holes (edges rounded)
+lower PVC 113 mm -> 5 mm seam (pipe ends deburred and rounded; printed stop ring 1 mm behind the bore) -> upper PVC 203 mm with 10 x 3/4 in outlet holes (edges rounded)
 diffuser: 10 mm below the insert opening, under the plenum; the nose rests in the silicone cone, not on the diffuser
 printed ASA surfaces the fish can touch: NONE
 
 == Flow ==
 per tube 8.3 GPM = 524 cm3/s; through the diffuser holes (589 mm2) 0.89 m/s; nose opening L 0.21 m/s, nose opening M 0.29 m/s, nose opening S 0.42 m/s; in the 4 in bore 0.07 m/s
-weirs: 8 x 1 in holes, wetted area at 20 mm head ~2720 mm2 vs ~1400 mm2 needed; crest 400 mm as r8
+outlets: 10 x 3/4 in holes, 2850 mm2, all under water: exit 0.18 m/s, extra head in the tube 4.5 mm
+
+== Zero-bubble audit (M-027) ==
+well water level (overflow crown rim) 394.6 mm; hub stop disc 397; crown vs hub 0.0 mm3
+outlet holes 362-381 mm: tops 13.6 mm UNDER the surface -> submerged discharge, no free fall, no splash (r9b first draft: crest 400, free fall 59 mm at ~1.1 m/s impact = entrains air)
+outlet holes vs frame top 357: 5 mm clear; water surface in each tube ~399 mm
+pump intakes (bottom, z ~16) 379 mm under the surface, pump tops 191 mm under: no vortex (needs ~50-100 mm at this flow); intakes sit outboard at 181 mm, outlets discharge ~158 mm higher and inboard
+hose run: pump outlet (~z 204) falls to the base barb (z ~18) with no high loop; at 1.8 m/s in 3/4 in hose start-up air is swept to the tubes
+O-ring annulus: 4 x 2 mm vents at z 9.3 (groove root starts 8.3): the pocket under the ring vents into the bore
+diffuser underside: cone, centre 3 mm low, rises to the hole rings (no flat face down)
+insert L underside rises 1.5 mm (20 deg) from the plenum wall to the nose opening: plenum high point = the opening
+insert M underside rises 2.9 mm (20 deg) from the plenum wall to the nose opening: plenum high point = the opening
+insert S underside rises 4.4 mm (20 deg) from the plenum wall to the nose opening: plenum high point = the opening
+insert bottom bead 0.3 mm over the backing cone for 8 mm: seals the plenum corner (no bypass), grips the insert; shows as insert vs foot volume above (intended)
+positive pressure everywhere downstream of the pump (diffuser and outlets discharge under water): a leak lets water OUT, never air in; no venturi or spray fittings
 
 == Print-support audit (down-facing steeper than 45 deg above the bed, in print orientation) ==
-  foot (upside down): 65 mm2
+  foot (upside down): 92 mm2
   head (upright): 28 mm2
-  diffuser (flat): 0 mm2
+  diffuser (upside down): 0 mm2
   rim ring (flat): 0 mm2
-  weir jig (lip down): 655 mm2
+  weir jig (lip down): 818 mm2
   mold cup (upright): 0 mm2
   mold core (flange down): 0 mm2
 
@@ -38,11 +52,11 @@ weirs: 8 x 1 in holes, wetted area at 20 mm head ~2720 mm2 vs ~1400 mm2 needed; 
   r9b rack   base (push-fit)                      1078 cm3  27.5 h
   r9b rack   feet x4                               809 cm3  20.6 h
   r9b rack   heads x4                              462 cm3  11.8 h
-  r9b rack   diffusers x4                           34 cm3   0.9 h
+  r9b rack   diffusers x4                           43 cm3   1.1 h
   r9b rack   rim rings x4                           20 cm3   0.5 h
   r9b rack   brain cradle                          261 cm3   6.6 h
-  r9b tools  weir drill jig (once)                 186 cm3   4.7 h
-  r9b tools  insert mold cup + 3 cores (once)      386 cm3   9.8 h
-  rack parts vs r8: -1.6 h (includes the new brain cradle); one-time tools +14.6 h
-silicone for one L+M+S set: 431 g; 4 tubes x 3 sizes: 1.72 kg (+10 % waste)
+  r9b tools  weir drill jig (once)                 253 cm3   6.4 h
+  r9b tools  insert mold cup + 3 cores (once)      369 cm3   9.4 h
+  rack parts vs r8: -1.3 h (includes the new brain cradle); one-time tools +15.8 h
+silicone for one L+M+S set: 452 g; 4 tubes x 3 sizes: 1.81 kg (+10 % waste)
 PVC: lower 112.5 mm x4, upper 203.0 mm x4 = 4.1 ft of 4 in SDR 35

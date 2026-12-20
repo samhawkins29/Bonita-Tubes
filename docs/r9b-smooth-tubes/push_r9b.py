@@ -17,7 +17,7 @@ Per tube, bottom to top (z = 0 on the well floor):
      DIFFUSER disc (printed flat, drops in) -> plenum -> SILICONE NOSE INSERT (drops in from the top, S/M/L)
   LOWER PIPE (SDR 35, glued into foot and head)
   HEAD coupling (printed): frame sits on it as on r8; upper pipe pushes in onto 6 crush ribs (no glue)
-  UPPER PIPE (SDR 35, 8 x 1 in weir holes drilled with a printed jig) through the frame and the StarBoard plate
+  UPPER PIPE (SDR 35, 10 x 3/4 in outlet holes, SUBMERGED per M-027, drilled with a printed jig) through the frame and the StarBoard plate
   RIM RING (printed) in the plate counterbore
 """
 import math, os
@@ -32,6 +32,7 @@ SLV_RI, SLV_RO, SLV_L = V.SLV_RI, V.SLV_RO, V.SLV_L   # 54.13 / 57.63 / 30 (r8 s
 # ---- foot interior (foot-local z from the spigot tip; spigot, groove, seat = r9 numbers) ----
 BORE0_R = P.BORE0_R                                # 28: spigot bore
 DIFF_SEAT_Z = P.SPIG_L                             # 26: 45 deg seat r28 -> r32 for the diffuser disc
+DIFF_DROP = 3.0                                    # M-027 cone underside: centre 3 mm lower than the rim (6 deg rise)
 DIFF_R, DIFF_T = 32.0, 4.0                         # disc rests on the cone at z 26..30, top at 34
 PLEN_Z1 = 44.0                                     # 10 mm plenum over the disc: the flow spreads before the insert
 CONE_R0, CONE_L = 32.0, 90.0                       # backing cone r32 at z44 -> r50.3 at z134 (3.5 in long, 11.5 deg half angle)
@@ -48,8 +49,10 @@ Z_HEAD_TOP = 317.0                                 # frame sits here (r8)
 ZM = Z_HEAD_TOP - SLV_L                            # 287: upper pipe bottom sits on the stop ring top
 STOP_RI = PIPE_ID / 2 + 1.0                        # stop ring 1 mm behind the pipe bore: printed face out of the fish's reach
 Z_PLATE_TOP = 490.0
-WEIR_CREST = 400.0                                 # as r8 (bottom of the weir holes)
-WEIR_D, WEIR_N = 25.4, 8                           # 8 x 1 in holes (flow area wetted at ~20 mm head ~2700 mm2 > 1400 needed at 8.3 GPM)
+Z_WELL = 317.0 + 80.0 - 2.4                        # r9b M-027: design well water level 394.6 (overflow crown rim, hub stop disc at 397)
+WEIR_CREST = 362.0                                 # M-027: bottom of the outlet holes, 5 mm above the frame top (357)
+WEIR_D, WEIR_N = 19.05, 10                         # 10 x 3/4 in holes, tops at 381 = 13.6 mm UNDER the well surface (submerged outlets)
+VENT_D, VENT_Z = 2.0, P.GROOVE_Z + 1.0             # M-027: 4 vents from the groove root (under the O-ring) into the spigot bore
 
 
 def foot():
@@ -72,27 +75,43 @@ def foot():
     f += V._ribs(SEAT_Z - 0.01, SEAT_Z + SLV_L - 2.0, lead_up=True)
     f -= V._mouth(SEAT_Z + SLV_L, up=True)
     f -= V._pins(SEAT_Z + SLV_L / 2)
+    for a in (0, 90, 180, 270):  # M-027: the annulus under the O-ring is an upside-down cup that would hold an air bubble;
+        # these vents let it out into the flow at start-up (then it stays full of water)
+        f -= Manifold.cylinder(9.0, VENT_D / 2, VENT_D / 2, 24).rotate((0, 90, 0)).translate((BORE0_R - 2.0, 0, VENT_Z)).rotate((0, 0, a + 45))
     for a in (0, 120, 240):      # 3 drain notches in the insert seat so trapped air/water escapes when the insert drops in
         f -= Manifold.cube((8, 3, 6)).translate((T.R_IN - 1.5, -1.5, CONE_Z1 - 3)).rotate((0, 0, a))
     return f
 
 
 def diffuser():
-    """Flat disc, printed flat. Solid 30 mm centre blocks the jet; 30 x 5 mm holes on two rings spread it.
+    """Disc, printed UPSIDE DOWN (flat top on the bed; M-027 cone underside). Solid 30 mm centre blocks the jet; 30 x 5 mm holes on two rings spread it.
     45 deg bevel under the rim sits on the foot's cone seat. Hole area 589 mm2 (jet ~0.9 m/s through the holes, then
     ~0.2-0.4 m/s across the gills in the insert opening)."""
-    d = Manifold.revolve(CrossSection([[(0, 0), (DIFF_R - 0.5 - DIFF_T, 0), (DIFF_R - 0.5, DIFF_T), (0, DIFF_T)]]), SEG)
+    # M-027: the underside is a shallow cone, lowest in the middle and rising out to the hole rings, so a bubble under
+    # the disc slides up and out through a hole instead of sitting under a flat face. Prints UPSIDE DOWN (flat top on bed).
+    d = Manifold.revolve(CrossSection([[(0, -DIFF_DROP), (DIFF_R - 0.5 - DIFF_T, 0), (DIFF_R - 0.5, DIFF_T), (0, DIFF_T)]]), SEG)
     for (r, n) in ((20.0, 12), (26.0, 18)):
         for i in range(n):
             a = 2 * math.pi * (i + (0.5 if r > 21 else 0)) / n
-            d -= cyl(DIFF_T + 2, 2.5, z=-1).translate((r * math.cos(a), r * math.sin(a), 0))
-    d -= Manifold.cube((3, 20, 3)).translate((-1.5, -10, DIFF_T - 1.2)) ^ cyl(10, 9)   # lift slot for a fingernail/hook
+            d -= cyl(DIFF_T + DIFF_DROP + 2, 2.5, z=-DIFF_DROP - 1).translate((r * math.cos(a), r * math.sin(a), 0))
+    # (M-027: lift slot dropped: it would be a bridge on the bed face; lift the disc with the L-hook through any hole)
     return d
+
+
+INS_BEAD, BEAD_L = 0.3, 8.0       # M-027: bottom 8 mm of the insert is 0.3 mm OVER the backing cone (soft seal + grip)
+INS_SLOPE = math.tan(math.radians(20))   # M-027: insert underside rises 20 deg toward the nose opening (no air pocket in the plenum)
 
 
 def _ins_outer_pts(k):
     z_band = CONE_Z1 - ((T.R_IN - INS_CLR) - INS_OD / 2) / k       # where the clearance cone meets the drop-through diameter
-    return [(CONE_R0 - INS_CLR, PLEN_Z1), (INS_OD / 2, z_band), (INS_OD / 2, SEAT_Z - 0.5)]
+    rb = CONE_R0 + INS_BEAD + k * BEAD_L
+    z_join = PLEN_Z1 + (rb - (CONE_R0 - INS_CLR)) / k + 0.2            # bead runs back into the clearance cone (no undercut)
+    return [(CONE_R0 + INS_BEAD, PLEN_Z1), (rb, PLEN_Z1 + BEAD_L), (CONE_R0 - INS_CLR + k * (z_join - PLEN_Z1), z_join),
+            (INS_OD / 2, z_band), (INS_OD / 2, SEAT_Z - 0.5)]
+
+
+def _ins_bottom_z(ro):
+    return PLEN_Z1 + (CONE_R0 - ro) * INS_SLOPE
 
 
 def insert(size='L'):
@@ -100,8 +119,9 @@ def insert(size='L'):
     drop-through size); inside = straight cone from the 96 mm top lip down to the nose opening."""
     ro = OPENINGS[size] / 2
     k = (T.R_IN - CONE_R0) / CONE_L
-    outer = [(ro, PLEN_Z1)] + _ins_outer_pts(k)
-    inner = [(INS_TOP_ID / 2, SEAT_Z - 0.5), (ro, PLEN_Z1 + 1.5)]
+    zb = _ins_bottom_z(ro)
+    outer = [(ro, zb)] + _ins_outer_pts(k)
+    inner = [(INS_TOP_ID / 2, SEAT_Z - 0.5), (ro, zb + 1.5)]
     # removal: a 316 L-hook goes down through the nose opening and catches the insert's bottom rim from the 10 mm plenum
     return Manifold.revolve(CrossSection([outer + inner]), SEG)
 
@@ -117,13 +137,15 @@ def insert_mold(size='L'):
     pts = _ins_outer_pts(k)
     cup_out = [(0, z0), (CONE_R0 - INS_CLR + W, z0), (pts[1][0] + W, pts[1][1] - 2), (INS_OD / 2 + W, ztop), (0, ztop)]
     cup = Manifold.revolve(CrossSection([cup_out]), SEG)
-    cav = Manifold.revolve(CrossSection([[(0, PLEN_Z1), pts[0], pts[1], (INS_OD / 2, ztop + 1), (0, ztop + 1)]]), SEG)
+    # cavity floor = the insert's 20 deg underside, a cone rising to the middle (same for every size)
+    cav = Manifold.revolve(CrossSection([[(0, _ins_bottom_z(0)), pts[0], pts[1], pts[2], pts[3], (INS_OD / 2, ztop + 1), (0, ztop + 1)]]), SEG)
     cup -= cav
     fl_r = INS_OD / 2 + W + 3.0
-    core = Manifold.revolve(CrossSection([[(0, PLEN_Z1), (ro, PLEN_Z1), (ro, PLEN_Z1 + 1.5), (INS_TOP_ID / 2, ztop),
+    zb = _ins_bottom_z(ro)
+    core = Manifold.revolve(CrossSection([[(0, _ins_bottom_z(0)), (ro, zb), (ro, zb + 1.5), (INS_TOP_ID / 2, ztop),
                                            (fl_r, ztop), (fl_r, ztop + 4.0), (0, ztop + 4.0)]]), SEG)
     core += ring(3.0, fl_r, INS_OD / 2 + W + 0.3, z=ztop - 3.0)                 # registration skirt round the cup rim
-    core -= Manifold.revolve(CrossSection([[(0, PLEN_Z1 + ro), (ro - 3, PLEN_Z1 + 3), (INS_TOP_ID / 2 - 3, ztop - 1),
+    core -= Manifold.revolve(CrossSection([[(0, zb + 4 + (ro - 3)), (ro - 3, zb + 4), (INS_TOP_ID / 2 - 3, ztop - 1),
                                             (INS_TOP_ID / 2 - 3, ztop + 5), (0, ztop + 5)]]), SEG)   # hollow core, 3 mm skin
     for i in range(8):
         core -= cyl(10, 0.8, z=ztop - 1).translate(((INS_TOP_ID + INS_OD) / 4, 0, 0)).rotate((0, 0, 45 * i))
@@ -162,7 +184,7 @@ def upper_pipe():
     p = ring(L, PIPE_OD / 2, PIPE_ID / 2, z=ZM)
     zc = WEIR_CREST + WEIR_D / 2
     for i in range(WEIR_N):
-        p -= Manifold.cylinder(30, WEIR_D / 2, WEIR_D / 2, 48).rotate((0, 90, 0)).translate((PIPE_ID / 2 - 5, 0, zc)).rotate((0, 0, 360 * i / WEIR_N + 22.5))
+        p -= Manifold.cylinder(30, WEIR_D / 2, WEIR_D / 2, 48).rotate((0, 90, 0)).translate((PIPE_ID / 2 - 5, 0, zc)).rotate((0, 0, 360 * i / WEIR_N + 18))
     return p
 
 
@@ -180,14 +202,14 @@ def rim_ring():
 
 
 def weir_jig():
-    """Slides down over the upper pipe's top end until its lip sits on the pipe end; 8 guide bushes for a 1 in hole saw's
-    pilot / a 1/4 in pilot drill, then open each pilot with a 1 in hole saw or step bit and round the edges."""
+    """Slides down over the upper pipe's top end until its lip sits on the pipe end; 10 guide bushes for a 1/4 in
+    pilot drill, then open each pilot with a 3/4 in hole saw or step bit and round both edges (M-027: smooth outlets)."""
     H = (Z_PLATE_TOP - WEIR_CREST - WEIR_D / 2) + 25.0
     j = ring(H, PIPE_OD / 2 + 0.6 + 4.0, PIPE_OD / 2 + 0.6)
     j += ring(4.0, PIPE_OD / 2 + 4.6, PIPE_ID / 2 + 1.0, z=H)    # lip sits on the pipe end
     zc = H - (Z_PLATE_TOP - WEIR_CREST - WEIR_D / 2)
     for i in range(WEIR_N):
-        a = 360 * i / WEIR_N + 22.5
+        a = 360 * i / WEIR_N + 18
         boss = Manifold.cylinder(14, 9, 9, 32).rotate((0, 90, 0)).translate((PIPE_OD / 2 + 0.6 + 1, 0, zc))
         boss = Manifold.hull(boss + Manifold.cube((1, 18, 1)).translate((PIPE_OD / 2 + 3.5, -9, zc + 9 + 14)))   # 45 deg web: prints lip-down without support
         j += boss.rotate((0, 0, a))

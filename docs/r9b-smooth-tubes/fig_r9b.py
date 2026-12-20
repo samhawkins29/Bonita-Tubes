@@ -17,16 +17,17 @@ draw(a, [(base, C['base']), (foot, C['foot']), (B.lower_pipe(), C['pvc']), (B.up
          (B.rim_ring().translate((0, 0, 488)), C['foot'])])
 a.add_patch(Rectangle((-112, 317), 224, 6, color='#f2a541')); a.text(66, 326, 'brace frame (unchanged)', fontsize=8)
 a.add_patch(Rectangle((-130, 477.3), 260, 12.7, color='#bbbbbb', alpha=.7)); a.text(-128, 494, 'StarBoard plate (unchanged)', fontsize=8)
-for t, xy, xyt in (('smooth 4 in PVC (upper)\n8 x 1 in weir holes, rounded', (53, 420), (62, 440)), ('head: upper pipe pushes in\n(no glue), frame sits on it', (60, 300), (66, 270)),
+for t, xy, xyt in (('smooth 4 in PVC (upper)\n10 x 3/4 in outlets UNDER water', (53, 420), (62, 440)), ('head: upper pipe pushes in\n(no glue), frame sits on it', (60, 300), (66, 270)),
                    ('smooth 4 in PVC (lower)', (53, 230), (62, 230)), ('silicone nose insert\n(swap S / M / L)', (40, 140), (62, 165)),
                    ('diffuser disc', (25, 62), (62, 95)), ('push-fit O-ring + click', (37, 42), (62, 55)), ('base (r9)', (60, 15), (70, -20))):
     a.annotate(t, xy, xyt, fontsize=8, arrowprops=dict(arrowstyle='->'))
+a.axhline(B.Z_WELL, color='#1b78d0', ls='--', lw=1.2); a.text(-128, B.Z_WELL + 4, f'well water {B.Z_WELL:.0f} mm: outlets 14 mm UNDER (no splash, no bubbles)', fontsize=8, color='#1b78d0')
 a.set_aspect('equal'); a.set_xlim(-130, 150); a.set_ylim(-30, 505); a.set_title('One tube cut in half (mm). Orange = silicone, grey = PVC'); a.grid(alpha=.2)
 a = ax[1]
 draw(a, [(base, C['base']), (foot, C['foot']), (B.lower_pipe(), C['pvc']), (ins('M'), C['sil']), (dif, C['dif'])])
 cs = P.OR_CS * (1 - 0.5 * (P.GROOVE_D / P.OR_ID - 1)); zc = P.ZT + P.GROOVE_Z + P.GROOVE_W - cs / 2 - 0.1
 for sx in (-1, 1): a.add_patch(Ellipse((sx * (P.GROOVE_D / 2 + (P.SOCK_BORE - P.GROOVE_D) / 4), zc), (P.SOCK_BORE - P.GROOVE_D) / 2, cs * 1.12, color='k'))
-a.text(-55, 205, 'Fish nose sits in the soft cone, centred over the\nopening. Water: pump jet -> diffuser holes -> 10 mm\nplenum -> up through the nose opening over the gills', fontsize=8)
+a.text(-55, 205, 'Fish nose sits in the soft cone, centred over the\nopening. Water: pump jet -> diffuser holes -> 10 mm\nplenum -> up through the nose opening over the gills.\nZero-bubble: O-ring pocket vented, diffuser and insert\nundersides slope UP to the holes (no trapped air)', fontsize=8)
 a.set_aspect('equal'); a.set_xlim(-62, 62); a.set_ylim(0, 225); a.set_title('Bottom 3.5 in close-up (medium insert)'); a.grid(alpha=.2)
 a = ax[2]
 for i, s in enumerate('LMS'):
