@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#082a5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bonita Bullets">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Bonita Bullets</title>
+<style>
+:root{
+  --bg:#eef3fb; --card:#ffffff; --ink:#0a1f3d; --mute:#566a85; --line:#d3deee;
+  --accent:#0b5fd1; --accent-ink:#ffffff; --good:#12805c; --warn:#b35c00; --bad:#c0262d; --bad-bg:#fdeaea;
+  --track:#e0e8f5;   /* blue theme, the same colours as the Android app */
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#061226; --card:#0d2140; --ink:#eef4ff; --mute:#9db0cc; --line:#213a61;
+    --accent:#4f9dff; --accent-ink:#031530; --good:#4cd3a2; --warn:#ffb454; --bad:#ff7a7a; --bad-bg:#3a1418;
+    --track:#17305a;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:0 0 calc(76px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:19px;margin:0;letter-spacing:.2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:6px}
+.dot.on{background:var(--good)}
+.batt{display:flex;gap:14px;margin-top:8px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.batt b{color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;width:0;background:var(--good);transition:width .4s}
+.demo{background:var(--warn);color:#1b1200;font-weight:600;font-size:13px;text-align:center;padding:4px 8px}
+.demo.lost{background:var(--bad);color:#fff;position:sticky;top:0;z-index:7}
+.alarm{background:var(--bad-bg);color:var(--bad);border:2px solid var(--bad);border-radius:12px;margin:10px 0 2px;padding:10px 12px;font-weight:600;font-size:15px}
+.alarm ul{margin:4px 0 8px;padding-left:18px;font-weight:500}
+main{padding:12px;display:grid;gap:12px;max-width:980px;margin:0 auto}
+@media (min-width:700px){ #tubes{grid-template-columns:1fr 1fr} }
+#tubes{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+section,main,#tubes{min-width:0}
+a.btn{display:block;text-align:center;text-decoration:none;color:var(--ink);background:var(--track);border:1px solid var(--line);border-radius:10px;padding:11px 8px;font-weight:600;min-height:46px}
+.card.alarmed{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset}
+.card h2{font-size:15px;margin:0;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--track);color:var(--mute);white-space:nowrap}
+.chip.run{background:var(--accent);color:var(--accent-ink)}
+.chip.bad{background:var(--bad);color:#fff}
+.gpm{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.gpm small{font-size:18px;font-weight:600;color:var(--mute);letter-spacing:0;margin-left:6px}
+.sub{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.fish{margin-top:6px;font-size:15px;font-weight:600;color:var(--good);min-height:21px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--ink);padding:11px 4px;font-size:15px;font-weight:600}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.sel{background:var(--accent);color:var(--accent-ink)}
+.step{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin-top:12px}
+.step .val{text-align:center;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.step .val span{font-size:14px;color:var(--mute);font-weight:600;margin-left:4px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--track);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-weight:600;cursor:pointer;min-height:46px}
+a.btnlink{display:flex;align-items:center;justify-content:center;background:var(--track);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-weight:600;min-height:46px;color:inherit;text-decoration:none}
+a.btnlink[hidden]{display:none}
+button.big{font-size:26px;padding:6px 0;line-height:1}
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.stopall{width:100%;min-height:60px;font-size:19px;font-weight:700;background:var(--bad);border-color:var(--bad);color:#fff;margin-bottom:10px}
+@media (prefers-color-scheme: dark){button.stopall{color:#1b0507}}
+.allcard select{width:100%}
+button.danger{color:var(--bad);border-color:var(--bad);background:transparent}
+button:active{filter:brightness(.92)}
+input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--accent);height:32px}
+select,input[type=text],input[type=number]{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:46px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;
+  grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{border:0;border-radius:0;background:transparent;min-height:60px;font-size:15px;color:var(--mute)}
+nav button.sel{color:var(--accent);box-shadow:0 3px 0 var(--accent) inset}
+section{display:none}
+section.show{display:grid;gap:12px}
+h3{margin:0 0 8px;font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prow{display:grid;grid-template-columns:1fr 84px 64px;gap:8px;margin-bottom:8px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.wts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wts button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:8px 6px}
+.wts button b{font-size:17px}
+.wts button span{font-size:13px;color:var(--mute);font-weight:600}
+.wts button.short{border-color:var(--warn)}
+.wts button.short span{color:var(--warn)}
+.stars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.stars button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;
+  border-radius:99px;font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>DEMO: not connected to a controller, showing simulated tubes</div>
+<div class="demo lost" id="lost" hidden>No connection to the controller. The numbers below are old. Pumps keep running on their last settings.</div>
+<header>
+  <div class="top">
+    <h1><span class="dot" id="dot"></span><span id="podName">Bonita Bullets</span></h1>
+    <div class="sub" id="total"></div>
+  </div>
+  <div class="batt">
+    <span><b id="bV">--</b> V</span>
+    <span id="bSw"><b id="bS">--</b> %</span>
+    <span id="bHw"><b id="bH">--</b> left</span>
+    <span id="bBoat" hidden>Boat 12 V</span>
+    <span><b id="bA">--</b> A <span id="bM"></span></span>
+    <span id="bCw" hidden><b id="bC"></b> cells in</span>
+  </div>
+  <div class="bar"><i id="bBar"></i></div>
+  <div class="sub" id="capNote" hidden style="margin-top:6px"></div>
+  <div class="alarm" id="alarm" hidden>
+    <div>Check now</div>
+    <ul id="alarmList"></ul>
+    <button id="muteBtn">Silence buzzer 10 min</button>
+    <button id="leakBtn" hidden>Clear leak alarm</button>
+    <button id="battBtn" hidden>Restart pumps</button>
+    <button id="protBtn" hidden>Restart stopped pumps</button>
+    <button id="floatBtn" hidden>Float faulty: run pumps 30 min</button>
+  </div>
+</header>
+
+<main>
+  <section id="v-tubes" class="show">
+    <div class="card allcard">
+      <button id="allOff" class="stopall">All pumps off</button>
+      <select id="allPreset" aria-label="Preset for all tubes"></select>
+    </div>
+    <div id="tubes"></div>
+    <div class="card" id="actCard" hidden>
+      <h3>Rack clamp</h3>
+      <div class="sub" id="actInfo"></div>
+      <div class="two" id="actGo"><button id="actT" class="pri">Tighten</button><button id="actR">Release</button></div>
+      <button id="actS" class="danger" style="width:100%;margin-top:12px" hidden>Stop</button>
+      <p class="hint">Use only with the boat stopped. Tighten pushes the feet out until they press on the well, then stops by itself.</p>
+    </div>
+  </section>
+
+  <section id="v-trials">
+    <div class="card">
+      <h3>What works best</h3>
+      <p class="hint">Average rating for each species at each flow, from your finished trials. 5 is the liveliest.</p>
+      <div class="scroll"><table id="sumTbl"></table></div>
+    </div>
+    <div class="card">
+      <h3>Finished trials</h3>
+      <div class="scroll"><table id="trialTbl"></table></div>
+      <div class="two">
+        <a class="btn" href="/trials.csv" download="tuna_trials.csv">Download trials</a>
+        <a class="btn" href="/log.csv" download="tuna_flow_log.csv">Download flow log</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-setup">
+    <div class="card">
+      <h3>This rack</h3>
+      <p class="sub" id="rackFound">Asking the rack what it has…</p>
+      <p class="hint" id="rackNote" hidden></p>
+      <div class="two"><button id="rackDetect">Detect again</button><span></span></div>
+      <details id="rackHand" style="margin-top:12px">
+      <summary>Change by hand (overrides what the rack found)</summary>
+      <div class="grid" style="margin-top:10px">
+        <div><label>Number of tubes</label><select id="cTubes"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div><label>Flow meters fitted</label><select id="cMeters"><option value="1">Yes</option><option value="0">No (estimated)</option></select></div>
+        <div><label>Battery docks</label><select id="cDocks"><option>1</option><option>2</option><option>3</option></select></div>
+        <div><label>Most amps per battery cell</label><input type="number" id="cCellA" step="1" inputmode="decimal"></div>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <div><label>Auto-tighten drive</label><select id="cAct"><option value="0">Not fitted</option><option value="1">Fitted</option></select></div>
+        <div><label>Stop at servo current (amps)</label><input type="number" id="cActA" step="0.05" inputmode="decimal"></div>
+        <div><label>Longest stroke (seconds)</label><input type="number" id="cActS" step="1" inputmode="numeric"></div>
+        <div><label>Servo speed (%)</label><input type="number" id="cActSp" step="5" inputmode="numeric"></div>
+        <div><label>Servo direction</label><select id="cActR"><option value="0">Normal</option><option value="1">Reversed</option></select></div>
+      </div>
+      <div class="two"><button id="saveRack" class="pri">Save rack</button><span></span></div>
+      </details>
+      <p class="hint" id="about"></p>
+    </div>
+    <div class="card">
+      <h3>Your own presets</h3>
+      <div id="presetRows"></div>
+      <p class="hint">Name and target GPM. Clear the name to remove a preset.</p>
+    </div>
+    <div class="card">
+      <h3 id="calTitle">Flow meter calibration</h3>
+      <p class="hint" id="calHint"></p>
+      <div id="calRows"></div>
+    </div>
+    <div class="card">
+      <h3>Battery</h3>
+      <div class="grid">
+        <div><label>Usable amp-hours</label><input type="number" id="cAh" step="1" inputmode="decimal"></div>
+        <div><label>Low battery alarm (V)</label><input type="number" id="cLow" step="0.1" inputmode="decimal"></div>
+        <div><label>Slow pumps below (V)</label><input type="number" id="cSlow" step="0.1" inputmode="decimal"></div>
+        <div><label>Stop pumps below (V)</label><input type="number" id="cStop" step="0.1" inputmode="decimal"></div>
+        <div><label>Fresh cell restarts above (V)</label><input type="number" id="cRel" step="0.1" inputmode="decimal"></div>
+        <div id="shuntBox"><label>Current shunt (milliohm)</label><input type="number" id="cShunt" step="0.01" inputmode="decimal"></div>
+      </div>
+      <div class="two">
+        <button id="saveBatt" class="pri">Save battery</button>
+        <button id="fullBtn">Battery is fully charged</button>
+      </div>
+      <p class="hint" id="battHint"></p>
+    </div>
+    <div class="card">
+      <h3>Pumps and alarms</h3>
+      <div id="pumpRows"></div>
+      <div class="grid">
+        <div><label>No-flow alarm below (GPM)</label><input type="number" id="cNoFlow" step="0.1" inputmode="decimal"></div>
+        <div><label>Fish-in low flow alarm (GPM)</label><input type="number" id="cFishMin" step="0.25" inputmode="decimal"></div>
+        <div><label>Log every (seconds)</label><input type="number" id="cLog" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="two"><button id="savePumps" class="pri">Save</button><span></span></div>
+    </div>
+    <div class="card" id="protCard">
+      <h3>Pump and supply protection</h3>
+      <div class="grid">
+        <div><label>Air-lock and jam check</label><select id="cChk"><option value="1">On</option><option value="0">Off</option></select></div>
+        <div><label>Air-lock below share of normal current</label><input type="number" id="cDry" step="0.05" inputmode="decimal"></div>
+        <div><label>All pumps together under (amps, fuse)</label><input type="number" id="cMaxA" step="1" inputmode="decimal"></div>
+      </div>
+      <div class="two"><button id="saveProt" class="pri">Save</button><a id="benchLink" href="/bench" class="btnlink">Bench test</a></div>
+      <p class="hint">A pump that spins in air draws little current, a jammed one a lot. Either is stopped, rested and restarted gently, three times, then left off until you restart it. Pumps always start over 6 s so they do not pull air into the tubes. Bench test runs each part by hand for a first power-up.</p>
+    </div>
+    <div class="card">
+      <h3>Stored data</h3>
+      <div class="two" style="margin-top:0">
+        <button id="clrLog" class="danger">Erase flow log</button>
+        <button id="clrTrials" class="danger">Erase trials</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="tubes" class="sel">Tubes</button>
+  <button data-v="trials">Trials</button>
+  <button data-v="setup">Setup</button>
+</nav>
+
+<dialog id="dlgBait">
+  <h3 id="dlgBaitTitle">Bait</h3>
+  <label>How heavy is it?</label>
+  <div class="wts" id="baitWeights"></div>
+  <p class="hint" id="baitNote"></p>
+  <button id="baitCancel" style="width:100%;margin-top:12px">Cancel</button>
+</dialog>
+
+<dialog id="dlgIn">
+  <h3 id="dlgInTitle">Fish in</h3>
+  <label>Species</label>
+  <select id="inPreset"></select>
+  <div id="inWeightBox"><label>Weight</label><select id="inWeight"></select></div>
+  <div id="inCustomBox" hidden><label>Name</label><input type="text" id="inName" maxlength="23"></div>
+  <p class="hint" id="inFlow"></p>
+  <label><input type="checkbox" id="inApply" checked style="width:auto;min-height:0;margin-right:6px">Set this tube to that flow</label>
+  <div class="two"><button id="inCancel">Cancel</button><button id="inGo" class="pri">Start timer</button></div>
+</dialog>
+
+<dialog id="dlgOut">
+  <h3 id="dlgOutTitle">Fish out</h3>
+  <label>How lively was it? (1 dead or dying, 5 kicking hard)</label>
+  <div class="stars" id="stars"></div>
+  <label>Notes</label>
+  <input type="text" id="outNotes" maxlength="110" placeholder="water temp, hook-up, anything odd">
+  <div class="two"><button id="outCancel">Back</button><button id="outSave" class="pri">Save trial</button></div>
+  <button id="outDiscard" class="danger" style="width:100%;margin-top:10px">Discard this trial</button>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var S = null;            // last state from the controller
+var built = 0;           // number of tube cards built
+var touched = {};        // control key -> time of last local edit (so polls don't fight your thumb)
+// Demo mode is only for looking at this page away from the boat (opened as a file,
+// from a preview link, or with ?demo). A page served by the controller never uses it.
+var demo = location.protocol !== "http:" || /[?&]demo\b/.test(location.search);
+var failCount = 0, everOk = false, polling = false;
+var MODES = ["Off", "Fixed power", "Hold GPM"];   // indexed by the controller's mode number
+var MODE_ORDER = [0, 2, 1];   // button order: Off, Hold GPM, Fixed power
+
+function g2(v) { return String(+(+v).toFixed(2)); }   // 3.25 -> "3.25", 4 -> "4"
+function sure(msg) { return demo ? true : confirm(msg); }   // previews cannot show a confirm box
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 2200); }
+function fmtDur(sec) { var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? h + "h " + (m < 10 ? "0" : "") + m + "m" : m + ":" + (s < 10 ? "0" : "") + s; }
+function fmtHrs(h) { if (h < 0) return "--"; if (h >= 99) return "99+ h"; var m = Math.round(h * 60); return Math.floor(m / 60) + "h " + (m % 60 < 10 ? "0" : "") + (m % 60) + "m"; }
+
+
+/* ---------------- bait flow model (see docs/bait-flow-table.md) ----------------
+   Flow for a bait = the larger of two needs, plus a margin, limited to what the pump gives.
+   1. Ram need: tunas and mackerels cannot pump their gills. Water must pass the mouth at
+      their minimum swimming speed (body lengths per second x fork length). The head nozzle
+      aims a jet at the mouth, so GPM = speed x nozzle area.
+   2. Oxygen need: weight x oxygen use of a just-caught fish / oxygen the water may give up.
+   BAIT_BEGIN */
+var BAIT_CFG = { pumpMax: 8.3, cap: 8.25, floor: 3, margin: 1.25, o2Sat: 6.2, o2Min: 4.5,
+  nozzleSmall: 19, nozzleBig: 25, bigOverKg: 1, weights: [0.5, 1, 1.5, 2, 3, 4, 5, 6] };
+var BAITS = [
+  { key: "tunny", name: "Little tunny (bonita, false albacore)", short: "Little tunny", ram: true, L0: 36, W0: 832, bl: [[36, 1.5]], vo2: 1300 },
+  { key: "skipjack", name: "Skipjack tuna", short: "Skipjack", ram: true, L0: 39, W0: 1090, bl: [[39, 1.8], [48, 1.6]], vo2: 1300 },
+  { key: "blackfin", name: "Blackfin tuna", short: "Blackfin", ram: true, L0: 35, W0: 858, bl: [[35, 1.3]], vo2: 1300 },
+  { key: "bonito", name: "Atlantic bonito", short: "Atlantic bonito", ram: true, L0: 57, W0: 2320, bl: [[57, 1.3]], vo2: 1300 },
+  { key: "bullet", name: "Bullet tuna (frigate mackerel)", short: "Bullet tuna", ram: true, L0: 31, W0: 498, bl: [[31, 1.8]], vo2: 1300 },
+  { key: "mackerel", name: "Mackerel (Spanish or tinker)", short: "Mackerel", ram: true, L0: 34, W0: 390, bl: [[34, 1.0]], vo2: 0, vo2x: 1.5 },
+  { key: "runner", name: "Blue runner (hardtail)", short: "Blue runner", ram: false, vo2: 0, vo2x: 1 },
+  { key: "goggle", name: "Goggle eye", short: "Goggle eye", ram: false, vo2: 0, vo2x: 1 },
+  { key: "speedo", name: "Speedo (redtail scad)", short: "Speedo", ram: false, vo2: 0, vo2x: 1 },
+  { key: "mullet", name: "Mullet", short: "Mullet", ram: false, vo2: 0, vo2x: 1 }
+];
+function baitFlow(b, lb) {
+  var C = BAIT_CFG, kg = lb * 0.4536, r = { lb: lb, kg: kg };
+  // oxygen a just-caught fish uses, mg per kg per hour
+  r.vo2 = b.vo2 || 1300 * Math.pow(kg / 0.012, -0.2) * (b.vo2x || 1);
+  r.o2Gpm = kg * r.vo2 / (C.o2Sat - C.o2Min) / 3.785 / 60;
+  r.nozzle = kg > C.bigOverKg ? C.nozzleBig : C.nozzleSmall;
+  r.ramGpm = 0;
+  if (b.ram) {
+    r.len = b.L0 * Math.pow(kg * 1000 / b.W0, 1 / 3);            // fork length, cm
+    var t = b.bl, a = t[0], z = t[t.length - 1];
+    r.bl = r.len <= a[0] ? a[1] : r.len >= z[0] ? z[1] : a[1] + (z[1] - a[1]) * (r.len - a[0]) / (z[0] - a[0]);
+    r.speed = r.bl * r.len / 100;                                  // m/s past the mouth
+    var area = Math.PI * Math.pow(r.nozzle / 2000, 2);             // m2
+    r.ramGpm = r.speed * area * 1000 * 60 / 3.785;
+  }
+  r.need = Math.max(r.ramGpm, r.o2Gpm);                            // bare need, no margin
+  var want = Math.ceil(r.need * C.margin * 4 - 1e-9) / 4;
+  r.gpm = Math.min(C.cap, Math.max(C.floor, want));
+  r.limit = r.need > C.pumpMax ? 2 : want > C.cap ? 1 : 0;         // 2 = pump cannot meet the need, 1 = no margin left
+  return r;
+}
+function baitByKey(k) { for (var i = 0; i < BAITS.length; i++) if (BAITS[i].key === k) return BAITS[i]; return null; }
+function lbText(lb) { return lb < 1 ? "under 1 lb" : lb >= 6 ? "6 lb or more" : lb + " lb"; }
+function baitTrialName(b, lb) { return b.short + " " + (lb < 1 ? "under 1 lb" : lb >= 6 ? "6+ lb" : lb + " lb"); }   // the controller drops < and > from names
+/* BAIT_END */
+
+/* ---------------- talking to the controller ---------------- */
+function post(path, params) {
+  if (demo) return Promise.resolve(Sim.post(path, params || {}));
+  var body = new URLSearchParams(params || {}).toString();
+  return fetch(path, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) toast(j.error || "Not accepted"); return j; })
+    .catch(function () { toast("No connection to the controller"); return { ok: false }; });
+}
+function getState() {
+  if (demo) return Promise.resolve(Sim.state());
+  var ctl = new AbortController(); var to = setTimeout(function () { ctl.abort(); }, 6000);
+  return fetch("/api/state", { signal: ctl.signal, cache: "no-store" }).then(function (r) { clearTimeout(to); if (!r.ok) throw 0; return r.json(); });
+}
+function getTrialsCsv() {
+  if (demo) return Promise.resolve(Sim.trialsCsv());
+  return fetch("/trials.csv", { cache: "no-store" }).then(function (r) { return r.text(); });
+}
+
+function getRack() {
+  if (demo) return Promise.resolve(Sim.rack());
+  return fetch("/api/rack", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
+}
+
+/* ---------------- what the rack found (self-configuration, see RACK_SELF_CONFIG.md) ---------------- */
+var rackTimer = 0;
+function showRack(r) {
+  var st = r.detect.state;
+  clearTimeout(rackTimer);
+  if (st === "waiting" || st === "running") {
+    $("rackFound").textContent = "Checking each pump output. The pumps stay off for about 10 seconds.";
+    $("rackNote").hidden = true;
+    rackTimer = setTimeout(loadRack, 2000);
+    return;
+  }
+  var amps = r.outputs.filter(function (o) { return o.pump && o.amps > 0; }).map(function (o) { return o.amps; });
+  var avgA = amps.length ? amps.reduce(function (a, b) { return a + b; }, 0) / amps.length : 0;
+  var power = r.power === "boat" ? "boat 12 V" : r.power === "cells" ? "battery cells (" + r.cells + " of " + r.docks + " docks)" : "power source not known";
+  var parts = [r.tubes + " tube" + (r.tubes === 1 ? "" : "s") + (r.tubesSrc === "override" ? " (set by hand)" : r.tubesSrc === "saved" ? " (saved)" : ""),
+    r.meters ? "flow meters" : "no flow meters (GPM estimated)",
+    r.pumpModel + (avgA ? " pumps, " + avgA.toFixed(1) + " A each" : " pumps"),
+    power,
+    r.actuator ? "auto-tighten drive fitted" : "no auto-tighten drive"];
+  $("rackFound").textContent = (r.model ? r.model + ": " : "") + parts.join(" · ") + (st === "off" ? ". Checking at power-up is switched off." : ".");
+  var note = [r.detect.note ? r.detect.note.charAt(0).toUpperCase() + r.detect.note.slice(1) + "." : "",
+    r.overrides.length ? "Set by hand: " + r.overrides.join(", ") + ". Detect again goes back to what the rack finds." : ""].filter(Boolean).join(" ");
+  $("rackNote").hidden = !note; $("rackNote").textContent = note;
+}
+function loadRack() {
+  getRack().then(showRack).catch(function () { $("rackFound").textContent = "This controller does not report its setup. Use the hand settings."; $("rackHand").open = true; });
+}
+$("rackDetect").addEventListener("click", function () {
+  if (!sure("Check the rack again? Every pump stops for about 10 seconds while each output is tried, then they restart on their settings.")) return;
+  post("/api/rack", { action: "detect" }).then(function (j) { if (j.ok) { toast("Checking the rack…"); wantFill = Date.now(); setTimeout(loadRack, 300); } });
+});
+
+/* ---------------- tube cards ---------------- */
+function buildTubes(n) {
+  var h = "";
+  for (var i = 0; i < n; i++) {
+    h += '<div class="card" id="card' + i + '">' +
+      '<div class="row"><h2>Tube ' + (i + 1) + '</h2><span class="chip" id="chip' + i + '">OFF</span></div>' +
+      '<div class="row" style="margin-top:6px;align-items:flex-end"><div class="gpm"><span id="gpm' + i + '">0.0</span><small id="gu' + i + '">GPM</small></div>' +
+      '<div class="sub" style="text-align:right"><div id="pw' + i + '">pump 0%</div><div id="gal' + i + '">0 gal</div></div></div>' +
+      '<div class="fish" id="fish' + i + '"></div>' +
+      '<div class="seg" id="seg' + i + '">' + MODE_ORDER.map(function (m) { return '<button data-m="' + m + '">' + MODES[m] + '</button>'; }).join("") + '</div>' +
+      '<div id="ctl' + i + '">' +
+        '<div class="step"><button class="big" data-d="-1" aria-label="Less">&minus;</button>' +
+        '<div class="val"><b id="val' + i + '">0</b><span id="unit' + i + '">GPM</span></div>' +
+        '<button class="big" data-d="1" aria-label="More">+</button></div>' +
+        '<input type="range" id="rng' + i + '" min="0" max="100" step="1" aria-label="Flow setting">' +
+      '</div>' +
+      '<div class="two"><select id="pre' + i + '" aria-label="Preset"></select><button id="fb' + i + '" class="pri">Fish in</button></div>' +
+      '</div>';
+  }
+  $("tubes").innerHTML = h;
+  for (var k = 0; k < n; k++) wireTube(k);
+  built = n;
+}
+
+function settingOf(t) { return t.mode === 1 ? { v: t.pwr, min: 0, max: 100, step: 5, unit: "% power", key: "pwr" } : { v: t.tgt, min: 1, max: 12, step: 0.25, unit: "GPM target", key: "tgt" }; }
+
+function wireTube(i) {
+  $("seg" + i).addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var m = +b.dataset.m; S.tubes[i].mode = m; touched["mode" + i] = Date.now();
+    post("/api/tube", { i: i, mode: m }); render();
+  });
+  function setVal(v, final) {
+    var t = S.tubes[i], st = settingOf(t);
+    v = Math.min(st.max, Math.max(st.min, Math.round(v / st.step) * st.step));
+    t[st.key] = v; touched["val" + i] = Date.now();
+    renderTube(i, true);
+    clearTimeout(setVal.t);
+    var p = { i: i }; p[st.key] = v;
+    if (final) post("/api/tube", p); else setVal.t = setTimeout(function () { post("/api/tube", p); }, 250);
+  }
+  $("ctl" + i).addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var st = settingOf(S.tubes[i]); setVal(st.v + (+b.dataset.d) * st.step, true);
+  });
+  $("rng" + i).addEventListener("input", function () { setVal(+this.value, false); });
+  $("rng" + i).addEventListener("change", function () { setVal(+this.value, true); });
+  $("pre" + i).addEventListener("change", function () { pickFromList(this, i); });
+  $("fb" + i).addEventListener("click", function () { if (S.tubes[i].trial) openOut(i); else openIn(i); });
+}
+
+function presetOptions(first, withOff) {
+  var h = '<option value="">' + first + '</option>';
+  if (withOff) h += '<option value="off">Off · pump off (empty tube)</option><option value="standby">Standby · ' + BAIT_CFG.floor + ' GPM (keeps the tube primed)</option>';
+  h += '<optgroup label="Bait species">';
+  BAITS.forEach(function (b) { h += '<option value="s:' + b.key + '">' + esc(b.name) + '</option>'; });
+  h += '</optgroup>';
+  var own = "";
+  S.presets.forEach(function (p, k) { if (p.name) own += '<option value="' + k + '">' + esc(p.name) + ' · ' + p.gpm + ' GPM</option>'; });
+  if (own) h += '<optgroup label="Your own presets">' + own + '</optgroup>';
+  return h;
+}
+
+/* One picker for "which bait, how heavy". target is a tube number or "all". */
+var baitTarget = null, baitSpecies = null;
+function applyFlow(target, mode, gpm, what) {
+  var all = target === "all", label = all ? "All tubes" : "Tube " + (target + 1);
+  if (!all) { S.tubes[target].mode = mode; if (mode === 2) S.tubes[target].tgt = gpm; touched["val" + target] = touched["mode" + target] = Date.now(); }
+  var body = { i: target, mode: mode }; if (mode === 2) body.tgt = gpm;
+  post("/api/tube", body).then(poll);
+  toast(label + ": " + (mode === 0 ? "pump off" : (what ? what + ", " : "") + "holding " + g2(gpm) + " GPM")); render();
+}
+function pickFromList(sel, target) {
+  var v = sel.value; sel.value = "";
+  if (v === "") return;
+  if (v === "off") { if (target === "all") $("allOff").click(); else applyFlow(target, 0); return; }
+  if (v === "standby") { applyFlow(target, 2, BAIT_CFG.floor, "Standby"); return; }
+  if (v.indexOf("s:") === 0) { openBait(target, baitByKey(v.slice(2))); return; }
+  var p = S.presets[+v]; if (p) applyFlow(target, 2, p.gpm, p.name);
+}
+function weightButtons(b) {
+  var h = "";
+  BAIT_CFG.weights.forEach(function (lb) {
+    var f = baitFlow(b, lb);
+    h += '<button data-lb="' + lb + '"' + (f.limit === 2 ? ' class="short"' : '') + '><b>' + lbText(lb) + '</b><span>' + g2(f.gpm) + ' GPM' + (f.limit === 2 ? ' · not enough' : f.limit === 1 ? ' · full flow' : '') + '</span></button>';
+  });
+  return h;
+}
+function openBait(target, b) {
+  baitTarget = target; baitSpecies = b;
+  $("dlgBaitTitle").textContent = b.name + (target === "all" ? ", all tubes" : ", tube " + (target + 1));
+  $("baitWeights").innerHTML = weightButtons(b);
+  $("baitNote").textContent = b.ram ? "This fish cannot pump its own gills. The flow is set by the water speed it needs at its mouth and the oxygen a just-caught fish uses."
+    : "This fish pumps its own gills, so the flow only has to carry oxygen. " + BAIT_CFG.floor + " GPM covers it at these sizes.";
+  $("dlgBait").showModal();
+}
+
+function renderTube(i, force) {
+  var t = S.tubes[i], st = settingOf(t), now = Date.now();
+  $("gpm" + i).textContent = t.gpm.toFixed(1);
+  $("gu" + i).textContent = S.meters ? "GPM" : "GPM est.";
+  $("pw" + i).textContent = "pump " + Math.round(t.duty) + "%";
+  $("gal" + i).textContent = Math.round(t.gal).toLocaleString() + " gal";
+  var prot = t.prot && t.prot !== "ok";
+  var chip = $("chip" + i), bad = t.aNo || t.aMax || t.aLow || t.aHi || prot;
+  chip.className = "chip" + (bad ? " bad" : t.mode ? " run" : "");
+  chip.textContent = prot ? (t.prot === "locked" ? "PUMP STOPPED" : t.prot === "jam" ? "JAMMED · RETRY " + t.rest + " s" : "AIR-LOCK · RETRY " + t.rest + " s") : t.aNo ? "NO FLOW READING" : t.aHi ? "METER FAULT" : t.aMax ? "BELOW TARGET" : t.aLow ? "LOW FOR FISH" : t.mode === 2 ? "HOLD " + g2(t.tgt) + " GPM" : t.mode === 1 ? "POWER " + Math.round(t.pwr) + "%" : "OFF";
+  $("card" + i).classList.toggle("alarmed", bad);
+  $("fish" + i).textContent = t.trial ? t.trial.sp + " · in " + fmtDur(t.trial.sec) + " · avg " + t.trial.avg.toFixed(1) + " GPM" : "";
+  var fb = $("fb" + i); fb.textContent = t.trial ? "Fish out" : "Fish in"; fb.classList.toggle("pri", !t.trial);
+  if (force || !(now - (touched["mode" + i] || 0) < 2500)) {
+    Array.prototype.forEach.call($("seg" + i).children, function (b) { b.classList.toggle("sel", +b.dataset.m === t.mode); });
+  }
+  $("ctl" + i).style.display = t.mode ? "" : "none";
+  if (force || !(now - (touched["val" + i] || 0) < 2500)) {
+    var r = $("rng" + i);
+    r.min = st.min; r.max = st.max; r.step = st.step;
+    if (document.activeElement !== r || force) r.value = st.v;
+    $("val" + i).textContent = t.mode === 1 ? Math.round(st.v) : g2(st.v);
+    $("unit" + i).textContent = st.unit;
+  }
+}
+
+var presetSig = "";
+function render() {
+  if (!S) return;
+  if (built !== S.n) { buildTubes(S.n); presetSig = ""; }   // new tube cards need their bait lists filled
+  var tot = 0, alarms = [];
+  for (var i = 0; i < S.n; i++) {
+    renderTube(i);
+    tot += S.tubes[i].gpm;
+    var tp = S.tubes[i].prot;
+    if (tp === "air") alarms.push("Tube " + (i + 1) + ": the pump was spinning in air (air-lock or dry). It is stopped so it cannot blow bubbles into the tube, and restarts gently in " + S.tubes[i].rest + " s. Check its intake is under water and the strainer is clear.");
+    if (tp === "jam") alarms.push("Tube " + (i + 1) + ": the pump drew far too much current (jammed). It is stopped and tries again in " + S.tubes[i].rest + " s. Clear its intake.");
+    if (tp === "locked") alarms.push("Tube " + (i + 1) + ": the pump stayed " + (S.tubes[i].why === "jam" ? "jammed" : "air-locked") + " after three gentle restarts and is now off. Move that fish, fix the pump, then press Restart stopped pumps.");
+    if (S.tubes[i].aNo && S.tubes[i].chk === "ok") alarms.push("Tube " + (i + 1) + ": the meter reads no flow, but the pump draws normal current, so water is moving: the meter is fouled. The pump keeps running.");
+    else if (S.tubes[i].aNo) alarms.push("Tube " + (i + 1) + ": pump is on but the meter reads no flow. Look at the tube. If water is moving, the meter is fouled; if not, the pump or hose is blocked.");
+    if (S.tubes[i].aHi) alarms.push("Tube " + (i + 1) + ": the meter reads more than this pump can deliver, so it is not trusted. The pump is running on the power it learned. Check the meter and its wiring.");
+    if (S.tubes[i].aLow && !S.tubes[i].aNo) alarms.push("Tube " + (i + 1) + ": a fish is in the tube and flow is under " + g2(S.fishmin) + " GPM. " + (S.tubes[i].mode ? "Raise the flow." : "The pump is off."));
+    if (S.tubes[i].aMax) alarms.push("Tube " + (i + 1) + ": pump is at full power and still below target. Check the strainer and hose.");
+  }
+  if (S.water === "cut") alarms.push("Low water: every pump is stopped so none can suck air. Top the well up; the pumps restart gently 20 s after the water is back." + (S.bypass ? "" : " If the float itself is faulty, use the button below."));
+  else if (S.water === "low") alarms.push("Water level is dropping in the well. Top it up before the pumps have to stop.");
+  if (S.bypass) alarms.push("The low-water float is being ignored for " + Math.ceil(S.bypass / 60) + " more min. Watch the water level yourself.");
+  if (S.hivolt) alarms.push("Supply voltage is too high (" + S.batt.v.toFixed(1) + " V) for the pumps. Pump power is turned down to protect them. Check the charging system.");
+  if (S.leak) alarms.push("Water in the control pod. Get it out of the well and dry it as soon as the fish allow.");
+  if (S.hiwater) alarms.push("The well is over-full: water is close to the battery shelf and the batteries may get wet. Lower the water level.");
+  for (var d = 0; d < 3; d++) if (S.batt.cleak & (1 << d)) alarms.push("Water inside the battery cell in dock " + (d + 1) + ". Unplug that cell and keep it out of use until it has been opened and dried.");
+  if (S.batt.stage === 3) alarms.push("Battery empty (" + S.batt.v.toFixed(1) + " V): all pumps are stopped to protect it. Swap or charge the battery.");
+  else if (S.batt.stage === 2) alarms.push("Battery very low (" + S.batt.v.toFixed(1) + " V): every pump is slowed to the minimum flow. Swap or charge the battery.");
+  else if (S.batt.alarm) alarms.push("Battery is low (" + S.batt.v.toFixed(1) + " V).");
+  if (!S.fs) alarms.push("Storage is not working: the flow log and trials are not being saved.");
+  $("leakBtn").hidden = !S.leak && !S.batt.cleak; $("battBtn").hidden = S.batt.stage < 2;
+  $("protBtn").hidden = !S.tubes.some(function (t) { return t.prot && t.prot !== "ok"; });
+  $("floatBtn").hidden = !(S.water === "cut" && !S.bypass);
+  var checking = S.rack && (S.rack.state === "running" || S.rack.state === "waiting");
+  $("total").textContent = S.bench ? "Bench test running: automatic control is off" : checking ? (S.water === "cut" ? "Waiting for water before the pumps start…" : "Checking the rack, pumps start in a few seconds…") :
+    tot.toFixed(1) + " GPM total" + (S.purge > 0 ? " · clearing air from the hoses, wait " + S.purge + " s before adding bait" : "");
+  var b = S.batt;
+  $("bV").textContent = b.v.toFixed(1);
+  $("bS").textContent = Math.round(b.soc);
+  $("bH").textContent = fmtHrs(b.hrs);
+  $("bA").textContent = b.a.toFixed(1);
+  $("bM").textContent = b.meas ? "" : "(est.)";
+  $("bCw").hidden = !b.cells; $("bC").textContent = b.cells + "/" + b.docks;
+  var boat = S.power === "boat";                  // on the boat's 12 V there is no charge or hours left to show
+  $("bSw").hidden = $("bHw").hidden = boat; $("bBoat").hidden = !boat; $("bBar").parentNode.hidden = boat;
+  $("capNote").hidden = !b.cap;
+  $("capNote").textContent = b.cap ? "Pumps are held back to keep the battery under " + Math.round(b.cellA * (b.cells || b.docks)) + " A" + (b.cells && b.cells < b.docks ? " while only " + b.cells + " of " + b.docks + " cells are in." : ".") : "";
+  $("podName").textContent = S.name || "Bonita Bullets";
+  var ac = S.act || { fit: false };
+  $("actCard").hidden = !ac.fit;
+  if (ac.fit) {
+    $("actGo").style.display = ac.st ? "none" : ""; $("actS").hidden = !ac.st;
+    $("actT").disabled = $("actR").disabled = ac.rest > 0;
+    $("actInfo").textContent = ac.st ? (ac.st === 1 ? "Tightening" : "Releasing") + ", " + ac.a.toFixed(2) + " A" + (ac.pause ? ". Pumps are paused until it finishes." : "")
+      : (ac.last ? "Last move: " + ac.last + (ac.peak ? " (peak " + ac.peak.toFixed(2) + " A)" : "") + ". " : "") + (ac.rest > 0 ? "Servo resting for " + ac.rest + " s." : "Ready.");
+  }
+  $("bBar").style.width = b.soc + "%";
+  $("bBar").style.background = b.alarm || b.soc < 20 ? "var(--bad)" : b.soc < 40 ? "var(--warn)" : "var(--good)";
+  $("alarm").hidden = !alarms.length;
+  $("alarmList").innerHTML = alarms.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("");
+  $("muteBtn").textContent = S.mute > 0 ? "Buzzer silenced for " + fmtDur(S.mute) : "Silence buzzer 10 min";
+
+  var sig = JSON.stringify(S.presets);
+  if (sig !== presetSig) {
+    presetSig = sig;
+    for (var k = 0; k < S.n; k++) $("pre" + k).innerHTML = presetOptions("Bait…", true);
+    $("allPreset").innerHTML = presetOptions("Set all tubes to…", true);
+    renderPresetRows();
+  }
+  renderSetupLive();
+}
+
+/* ---------------- fish in / out ---------------- */
+var dlgTube = 0, rating = 0;
+function openIn(i) {
+  dlgTube = i;
+  $("dlgInTitle").textContent = "Fish in, tube " + (i + 1);
+  $("inPreset").innerHTML = presetOptions("Other (type a name)");
+  $("inPreset").value = "s:" + (lastBait || BAITS[0].key);
+  $("inName").value = ""; inSync();
+  $("dlgIn").showModal();
+}
+function openOut(i) {
+  dlgTube = i; rating = 0;
+  $("dlgOutTitle").textContent = "Fish out, tube " + (i + 1) + " (" + S.tubes[i].trial.sp + ")";
+  $("outNotes").value = "";
+  var h = ""; for (var r = 1; r <= 5; r++) h += '<button data-r="' + r + '">' + r + '</button>';
+  $("stars").innerHTML = h;
+  $("dlgOut").showModal();
+}
+var lastBait = "", lastLb = 2;
+function inChoice() {     // what the Fish in dialog currently says: {name, gpm} (gpm 0 = leave the flow alone)
+  var v = $("inPreset").value;
+  if (v.indexOf("s:") === 0) { var b = baitByKey(v.slice(2)), lb = +$("inWeight").value, f = baitFlow(b, lb); return { name: baitTrialName(b, lb), gpm: f.gpm, f: f, b: b, lb: lb }; }
+  if (v === "") return { name: $("inName").value.trim(), gpm: 0 };
+  var p = S.presets[+v]; return { name: p.name, gpm: p.gpm };
+}
+function inSync() {
+  var v = $("inPreset").value, isBait = v.indexOf("s:") === 0;
+  $("inCustomBox").hidden = v !== ""; $("inWeightBox").hidden = !isBait;
+  if (isBait) {
+    var b = baitByKey(v.slice(2)), keep = $("inWeight").value || String(lastLb), h = "";
+    BAIT_CFG.weights.forEach(function (lb) { h += '<option value="' + lb + '">' + lbText(lb) + ' · ' + g2(baitFlow(b, lb).gpm) + ' GPM</option>'; });
+    $("inWeight").innerHTML = h; $("inWeight").value = keep;
+  }
+  var c = inChoice();
+  $("inFlow").textContent = !c.gpm ? "" : "Flow for this bait: " + g2(c.gpm) + " GPM" + (c.f && c.f.limit === 2 ? ". That is the pump's full flow; a fish this size wants about " + c.f.need.toFixed(1) + " GPM." : c.f && c.f.limit === 1 ? " (the pump's full flow)." : ".");
+  $("inApply").parentNode.hidden = !c.gpm;
+}
+$("inPreset").addEventListener("change", inSync);
+$("inWeight").addEventListener("change", inSync);
+$("inCancel").addEventListener("click", function () { $("dlgIn").close(); });
+$("inGo").addEventListener("click", function () {
+  var c = inChoice(), name = c.name;
+  if (!name) { toast("Give the fish a name"); return; }
+  if (c.b) { lastBait = c.b.key; lastLb = c.lb; }
+  var i = dlgTube;
+  var chain = Promise.resolve();
+  if (c.gpm && $("inApply").checked) chain = post("/api/tube", { i: i, mode: 2, tgt: c.gpm });
+  chain.then(function () { return post("/api/trial", { i: i, action: "start", species: name }); }).then(poll);
+  $("dlgIn").close();
+});
+$("stars").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return; rating = +b.dataset.r;
+  Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("sel", +x.dataset.r === rating); });
+});
+$("outCancel").addEventListener("click", function () { $("dlgOut").close(); });
+$("outSave").addEventListener("click", function () {
+  if (!rating) { toast("Pick a rating from 1 to 5"); return; }
+  post("/api/trial", { i: dlgTube, action: "stop", rating: rating, notes: $("outNotes").value }).then(function (j) { if (j.ok) toast("Trial saved"); poll(); });
+  $("dlgOut").close();
+});
+$("outDiscard").addEventListener("click", function () {
+  post("/api/trial", { i: dlgTube, action: "cancel" }).then(poll); $("dlgOut").close();
+});
+
+/* ---------------- all tubes ---------------- */
+$("allPreset").addEventListener("change", function () { pickFromList(this, "all"); });
+$("baitWeights").addEventListener("click", function (e) {
+  var btn = e.target.closest("button"); if (!btn) return;
+  var lb = +btn.dataset.lb, f = baitFlow(baitSpecies, lb);
+  $("dlgBait").close();
+  applyFlow(baitTarget, 2, f.gpm, baitSpecies.short + " " + lbText(lb));
+  if (f.limit === 2) toast("Pump is at full flow. A " + baitSpecies.short.toLowerCase() + " this size wants about " + f.need.toFixed(1) + " GPM.");
+});
+$("baitCancel").addEventListener("click", function () { $("dlgBait").close(); });
+$("allOff").addEventListener("click", function () {
+  if (!sure("Turn every pump off?")) return;
+  post("/api/tube", { i: "all", mode: 0 }).then(poll);
+});
+$("muteBtn").addEventListener("click", function () { post("/api/cfg", { mute: 600 }).then(poll); });
+$("leakBtn").addEventListener("click", function () { post("/api/cfg", { leakreset: 1 }).then(poll); });
+$("protBtn").addEventListener("click", function () { post("/api/cfg", { protreset: 1 }).then(poll); });
+$("floatBtn").addEventListener("click", function () { if (sure("Run the pumps for 30 min without the low-water float? Only do this if the water is up and the float is faulty: a pump in air blows bubbles into the tubes.")) post("/api/cfg", { floatbypass: 30 }).then(poll); });
+$("saveProt").addEventListener("click", function () { post("/api/cfg", { pumpcheck: $("cChk").value, dryfrac: $("cDry").value, maxamps: $("cMaxA").value }).then(function (j) { if (j.ok) toast("Saved"); poll(); }); });
+$("battBtn").addEventListener("click", function () { if (sure("Restart the pumps on a low battery? It may cut out without warning.")) post("/api/cfg", { battreset: 1 }).then(poll); });
+
+$("actT").addEventListener("click", function () { if (sure("Tighten the rack in the well? Keep hands clear of the feet.")) post("/api/act", { action: "tighten" }).then(poll); });
+$("actR").addEventListener("click", function () { if (sure("Release the rack? It will be loose in the well.")) post("/api/act", { action: "release" }).then(poll); });
+$("actS").addEventListener("click", function () { post("/api/act", { action: "stop" }).then(poll); });
+
+/* ---------------- trials page ---------------- */
+function parseCsv(text) {
+  return text.split(/\r?\n/).slice(1).filter(function (l) { return l.trim(); }).map(function (l) {
+    var c = l.split(",");
+    return { t: +c[0], tube: c[1], sp: c[2], min: +c[3], avg: +c[4], lo: +c[5], hi: +c[6], rate: +c[7], notes: c.slice(8).join(",") };
+  });
+}
+function loadTrials() {
+  getTrialsCsv().then(function (txt) {
+    var rows = parseCsv(txt).reverse();
+    var h = "<tr><th>When</th><th>Species</th><th class=n>Tube</th><th class=n>Min</th><th class=n>Avg GPM</th><th class=n>Rating</th><th>Notes</th></tr>";
+    rows.forEach(function (r) {
+      var when = r.t > 1e9 ? new Date(r.t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "no clock";
+      h += "<tr><td>" + when + "</td><td>" + esc(r.sp) + "</td><td class=n>" + esc(r.tube) + "</td><td class=n>" + r.min.toFixed(0) + "</td><td class=n>" + r.avg.toFixed(1) + "</td><td class=n>" + r.rate + "</td><td>" + esc(r.notes) + "</td></tr>";
+    });
+    $("trialTbl").innerHTML = rows.length ? h : "<tr><td>No trials yet. Press Fish in on a tube to start one.</td></tr>";
+    var g = {};
+    rows.forEach(function (r) {
+      if (!r.rate) return;
+      var bucket = Math.round(r.avg * 2) / 2;                // group to the nearest half GPM
+      var key = r.sp + "|" + bucket;
+      var o = g[key] || (g[key] = { sp: r.sp, gpm: bucket, n: 0, rate: 0, min: 0 });
+      o.n++; o.rate += r.rate; o.min += r.min;
+    });
+    var list = Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return a.sp.localeCompare(b.sp) || a.gpm - b.gpm; });
+    var s = "<tr><th>Species</th><th class=n>About GPM</th><th class=n>Trials</th><th class=n>Avg rating</th><th class=n>Avg minutes</th></tr>";
+    list.forEach(function (o) { s += "<tr><td>" + esc(o.sp) + "</td><td class=n>" + o.gpm.toFixed(1) + "</td><td class=n>" + o.n + "</td><td class=n>" + (o.rate / o.n).toFixed(1) + "</td><td class=n>" + (o.min / o.n).toFixed(0) + "</td></tr>"; });
+    $("sumTbl").innerHTML = list.length ? s : "<tr><td>Nothing to compare yet.</td></tr>";
+  }).catch(function () {});
+}
+
+/* ---------------- setup page ---------------- */
+function renderPresetRows() {
+  var h = "";
+  S.presets.forEach(function (p, k) {
+    h += '<div class="prow"><input type="text" maxlength="23" id="pn' + k + '" value="' + esc(p.name) + '" placeholder="empty slot" aria-label="Preset name">' +
+      '<input type="number" step="0.25" inputmode="decimal" id="pg' + k + '" value="' + (p.name ? p.gpm : "") + '" placeholder="GPM" aria-label="GPM">' +
+      '<button data-k="' + k + '">Save</button></div>';
+  });
+  $("presetRows").innerHTML = h;
+}
+$("presetRows").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return; var k = b.dataset.k;
+  post("/api/preset", { idx: k, name: $("pn" + k).value.trim(), gpm: $("pg" + k).value || 0 }).then(function (j) { if (j.ok) toast("Preset saved"); poll(); });
+});
+
+var setupBuilt = 0, setupFilled = false, wantFill = 0;   // wantFill: refill Setup from the first state asked for after this time
+function renderSetupLive() {
+  var sKey = S.n + (S.meters ? "m" : "e");
+  if (setupBuilt !== sKey) {
+    var c = "", p = "";
+    for (var i = 0; i < S.n; i++) {
+      c += '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="row"><b>Tube ' + (i + 1) + '</b><span class="sub" id="calInfo' + i + '"></span></div>' +
+        '<div class="grid" style="margin-top:8px"><button data-i="' + i + '" data-a="go" id="calBtn' + i + '">Start bucket test</button>' +
+        '<input type="number" step="0.1" inputmode="decimal" id="calGal' + i + '" placeholder="gallons in bucket" value="5" aria-label="Gallons"></div>' +
+        (S.meters ? '<button data-i="' + i + '" data-a="relearn" style="width:100%;margin-top:8px">Relearn this pump (after changing the nozzle insert)</button>' : '') + '</div>';
+      p += '<div class="grid"><div><label>Tube ' + (i + 1) + ' pump amps at full</label><input type="number" step="0.1" inputmode="decimal" id="pa' + i + '"></div>' +
+        '<div><label>Tube ' + (i + 1) + ' lowest power %</label><input type="number" step="1" inputmode="numeric" id="pm' + i + '"></div>' +
+        (S.meters ? '' : '<div><label>Tube ' + (i + 1) + ' GPM at full power</label><input type="number" step="0.1" inputmode="decimal" id="pf' + i + '"></div>') + '</div>';
+    }
+    $("calRows").innerHTML = c; $("pumpRows").innerHTML = p; setupBuilt = sKey; setupFilled = false;
+    $("calTitle").textContent = S.meters ? "Flow meter calibration" : "Pump flow check";
+    $("calHint").textContent = S.meters
+      ? "Bucket test: point the tube's water into a bucket of known size, press Start, press Stop when it is full, then enter the gallons. Do it once per tube at a normal flow."
+      : "No flow meters are fitted, so flow is worked out from pump power. Timed bucket test: with the pump running, press Start as the water goes into a bucket of known size, press Stop when it is full, then enter the gallons. Do it once per tube, and again after changing a nozzle insert.";
+  }
+  for (var k = 0; k < S.n; k++) {
+    var t = S.tubes[k];
+    $("calInfo" + k).textContent = !S.meters ? (t.cal ? "timing, " + t.calp + " s…" : "full power ≈ " + t.full.toFixed(1) + " GPM")
+      : t.cal ? t.calp + " pulses counted…" : Math.round(t.ppg) + " pulses/gal · " + (t.learned ? "full power ≈ " + t.full.toFixed(1) + " GPM" : "still learning this pump");
+    $("calBtn" + k).textContent = t.cal ? "Stop (bucket full)" : "Start bucket test";
+    $("calBtn" + k).classList.toggle("pri", !!t.cal);
+  }
+  $("battHint").textContent = S.batt.meas
+    ? "Current is measured by the battery monitor, so charge and hours left are real readings."
+    : "No battery monitor found. Voltage is not read, so the low-battery warnings and the slow and stop stages cannot work. Current is estimated from pump power, so charge and hours left are rough.";
+  $("about").textContent = (S.name || "") + " · firmware " + (S.ver || "?") + ". The rack finds its own tubes, meters, pumps, drive, docks and power each time it powers up. The hand settings are only for overriding it.";
+  if (!setupFilled) {
+    $("cAh").value = S.batt.ah; $("cLow").value = S.batt.low; $("cSlow").value = S.batt.slow; $("cStop").value = S.batt.stop; $("cRel").value = S.batt.rel; $("cShunt").value = S.batt.shunt;
+    $("cNoFlow").value = S.noflow; $("cFishMin").value = S.fishmin; $("cLog").value = S.logsec;
+    $("protCard").hidden = S.pumpcheck === undefined;      // older firmware
+    if (S.pumpcheck !== undefined) { $("cChk").value = S.pumpcheck ? "1" : "0"; $("cDry").value = S.dryfrac; $("cMaxA").value = S.maxamps; }
+    $("benchLink").hidden = demo;
+    for (var m = 0; m < S.n; m++) { $("pa" + m).value = S.tubes[m].amps; $("pm" + m).value = S.tubes[m].min; if ($("pf" + m)) $("pf" + m).value = S.tubes[m].full; }
+    $("cTubes").value = S.n; $("cMeters").value = S.meters ? "1" : "0"; $("cDocks").value = S.batt.docks; $("cCellA").value = S.batt.cellA;
+    if (S.act) { $("cAct").value = S.act.fit ? "1" : "0"; $("cActA").value = S.act.stopA; $("cActS").value = S.act.maxS; $("cActSp").value = S.act.spd; $("cActR").value = S.act.rev ? "1" : "0"; }
+    setupFilled = true;
+  }
+}
+$("calRows").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return; var i = +b.dataset.i;
+  if (b.dataset.a === "relearn") { post("/api/cal", { i: i, action: "relearn" }).then(function (j) { if (j.ok) toast("Tube " + (i + 1) + " will relearn its pump"); poll(); }); return; }
+  if (S.tubes[i].cal) {
+    post("/api/cal", { i: i, action: "stop", gal: $("calGal" + i).value }).then(function (j) { if (j.ok) toast("Tube " + (i + 1) + (S.meters ? " calibrated" : " flow at full power updated")); wantFill = Date.now(); poll(); });
+  } else {
+    if (S.tubes[i].mode === 0) { toast("Turn the pump on first"); return; }
+    if (!S.meters && S.tubes[i].mode === 2 && !sure("For the timed test the pump should be on Fixed power. Carry on anyway?")) return;
+    post("/api/cal", { i: i, action: "start" }).then(poll);
+  }
+});
+$("saveBatt").addEventListener("click", function () {
+  var p = { ah: $("cAh").value, low: $("cLow").value, slowv: $("cSlow").value, stopv: $("cStop").value, relv: $("cRel").value };
+  p.shunt = $("cShunt").value;
+  post("/api/cfg", p).then(function (j) { if (j.ok) toast("Battery settings saved"); poll(); });
+});
+$("fullBtn").addEventListener("click", function () { post("/api/cfg", { full: 1 }).then(function () { toast("Battery gauge reset to 100%"); poll(); }); });
+$("savePumps").addEventListener("click", function () {
+  var chain = post("/api/cfg", { noflow: $("cNoFlow").value, fishmin: $("cFishMin").value, logsec: $("cLog").value });
+  for (var i = 0; i < S.n; i++) (function (i) { chain = chain.then(function () { var q = { i: i, amps: $("pa" + i).value, min: $("pm" + i).value }; if ($("pf" + i)) q.gfull = $("pf" + i).value; return post("/api/cfg", q); }); })(i);
+  chain.then(function (j) { if (j.ok) toast("Saved"); poll(); });
+});
+$("saveRack").addEventListener("click", function () {
+  var n = +$("cTubes").value;
+  if (n < S.n && !sure("Remove tube" + (S.n - n > 1 ? "s " + (n + 1) + " to " + S.n : " " + S.n) + " from this rack? Their pumps stop.")) return;
+  // Only what was changed is sent, so only that becomes a hand override of what the rack found.
+  var q = { cellamps: $("cCellA").value, actamps: $("cActA").value, actsec: $("cActS").value, actspd: $("cActSp").value, actrev: $("cActR").value };
+  if (n !== S.n) q.tubes = n;
+  if ($("cMeters").value !== (S.meters ? "1" : "0")) q.meters = $("cMeters").value;
+  if (+$("cDocks").value !== S.batt.docks) q.docks = $("cDocks").value;
+  if ($("cAct").value !== (S.act && S.act.fit ? "1" : "0")) q.act = $("cAct").value;
+  post("/api/cfg", q).then(function (j) { if (j.ok) toast("Rack saved"); wantFill = Date.now(); poll(); loadRack(); });
+});
+$("clrLog").addEventListener("click", function () { if (sure("Erase the whole flow log?")) post("/api/clear", { what: "log" }).then(function () { toast("Flow log erased"); }); });
+$("clrTrials").addEventListener("click", function () { if (sure("Erase every saved trial?")) post("/api/clear", { what: "trials" }).then(function () { toast("Trials erased"); loadTrials(); }); });
+
+/* ---------------- tabs ---------------- */
+document.querySelector("nav").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("sel", x === b); });
+  ["tubes", "trials", "setup"].forEach(function (v) { $("v-" + v).classList.toggle("show", v === b.dataset.v); });
+  if (b.dataset.v === "trials") loadTrials();
+  if (b.dataset.v === "setup") { setupFilled = false; render(); loadRack(); }   // fill the fields now, so a poll cannot overwrite what you start typing
+  window.scrollTo(0, 0);
+});
+
+/* ---------------- demo simulator (used only when no controller answers) ---------------- */
+var Sim = (function () {
+  var n = 4, t0 = Date.now(), trials = [], mute = 0, used = 9;
+  var q = /[?&]tubes=([1-6])/.exec(location.search); if (q) n = +q[1];
+  var presets = []
+    .map(function (p) { return { name: p[0], gpm: p[1] }; });
+  while (presets.length < 10) presets.push({ name: "", gpm: 0 });
+  var tubes = [];
+  for (var i = 0; i < 6; i++) tubes.push({ mode: i < 2 ? 2 : i < 4 ? 1 : 0, pwr: 100, tgt: i ? 7.5 : 6, gpm: 0, duty: 0, gal: 0, ppg: 227, amps: 3.0, min: 20, full: 8.3, aNo: false, aMax: false, aLow: false, aHi: false, learned: true, prot: "ok", rest: 0, chk: "", cal: false, calp: 0, trial: null });
+  tubes[0].trial = { sp: "Little tunny 2 lb", start: Date.now() - 754000, sum: 0, n: 0 };
+  var cfg = { ah: 22, low: 12, noflow: 0.5, fishmin: 3, logsec: 10, shunt: 2, meters: 1, docks: 2, cellamps: 16, act: /[?&]act\b/.test(location.search) ? 1 : 0, actamps: 1.2, actsec: 60, actspd: 100, actrev: 0 }, last = Date.now();
+  var act = { st: 0, pos: 0, a: 0, peak: 0, last: "", t: 0 };
+  function step() {
+    var now = Date.now(), dt = Math.min(2, (now - last) / 1000); last = now; var amps = 0.15;
+    tubes.forEach(function (t, k) {
+      if (k >= n) { t.mode = 0; t.trial = null; }
+      var want = t.mode === 1 ? t.pwr : t.mode === 2 ? Math.min(100, Math.max(t.min, t.tgt / t.full * 100)) : 0;
+      t.duty += (want - t.duty) * Math.min(1, dt * 1.2);
+      var flow = t.duty < 3 ? 0 : t.full * t.duty / 100 + (cfg.meters ? (Math.random() - 0.5) * 0.12 : 0);
+      t.gpm += (flow - t.gpm) * Math.min(1, dt * 1.5); if (t.gpm < 0.03) t.gpm = 0;
+      t.gal += t.gpm * dt / 60; if (t.cal) t.calp += cfg.meters ? Math.round(t.gpm / 60 * dt * t.ppg) : dt;
+      var d = t.duty / 100; amps += t.amps * (0.3 * d + 0.7 * d * d * d);
+      if (t.trial) { t.trial.sum += t.gpm; t.trial.n++; }
+    });
+    if (act.st) { act.t += dt; act.pos += (act.st === 1 ? 1 : -1) * dt / 6; act.a = act.st === 1 && act.pos > 0.7 ? 0.25 + (act.pos - 0.7) * 30 : 0.2; act.peak = Math.max(act.peak, act.a);
+      if (act.st === 1 && act.a >= cfg.actamps) { act.st = 0; act.last = "tight"; } else if (act.st === 2 && act.pos <= 0) { act.pos = 0; act.st = 0; act.last = "released"; } amps += act.a; }
+    used += amps * dt / 3600; step.amps = amps;
+  }
+  return {
+    state: function () {
+      step();
+      return { t: Math.floor(Date.now() / 1000), up: Math.floor((Date.now() - t0) / 1000), n: n, name: "Bonita Bullets test rack", ver: "demo", meters: !!cfg.meters, power: "boat", rack: { auto: true, state: "done", model: "Pro v1" }, mute: Math.max(0, Math.round((mute - Date.now()) / 1000)),
+        noflow: cfg.noflow, fishmin: cfg.fishmin, logsec: cfg.logsec, fs: true, leak: false, hiwater: false, water: "ok", bypass: 0, purge: 0, hivolt: false, bench: false, pumpcheck: true, dryfrac: 0.45, maxamps: 18, act: { fit: !!cfg.act, st: act.st, a: act.a, peak: act.peak, last: act.last, pause: false, rest: 0, stopA: cfg.actamps, maxS: cfg.actsec, spd: cfg.actspd, rev: !!cfg.actrev },
+        batt: { v: 13.15 - step.amps * 0.012, a: step.amps, soc: 100 * (1 - used / cfg.ah), hrs: step.amps > 0.2 ? (cfg.ah - used) / step.amps : -1, ah: cfg.ah, low: cfg.low, slow: 11.6, stop: 11.0, rel: 12.6, stage: 0, alarm: false, meas: true, shunt: cfg.shunt, docks: cfg.docks, cells: cfg.docks, cellA: cfg.cellamps, cap: false, cleak: 0 },
+        tubes: tubes.slice(0, n).map(function (t) { var o = Object.assign({}, t); o.calp = Math.round(t.calp); o.trial = t.trial ? { sp: t.trial.sp, sec: Math.floor((Date.now() - t.trial.start) / 1000), avg: t.trial.n ? t.trial.sum / t.trial.n : 0 } : null; return o; }),
+        presets: presets.map(function (p) { return Object.assign({}, p); }) };
+    },
+    post: function (path, p) {
+      var list = p.i === "all" ? tubes.slice(0, n) : p.i !== undefined ? [tubes[+p.i]] : [];
+      if (path === "/api/tube") list.forEach(function (t) { if (p.mode !== undefined) t.mode = +p.mode; if (p.pwr !== undefined) t.pwr = +p.pwr; if (p.tgt !== undefined) t.tgt = +p.tgt; });
+      if (path === "/api/preset") presets[+p.idx] = { name: p.name, gpm: +p.gpm };
+      if (path === "/api/cal") { var t = list[0]; if (p.action === "start") { t.cal = true; t.calp = 0; } else if (p.action === "stop") { t.cal = false; if (!cfg.meters) { if (t.calp > 5 && t.duty > 5) t.full = Math.min(60, Math.max(2, +p.gal / (t.calp / 60) / (t.duty / 100))); } else if (t.calp > 50 && +p.gal > 0.2) t.ppg = t.calp / +p.gal; } }
+      if (path === "/api/cfg") { ["ah", "low", "noflow", "fishmin", "logsec", "shunt", "meters", "docks", "cellamps", "act", "actamps", "actsec", "actspd", "actrev"].forEach(function (k) { if (p[k] !== undefined) cfg[k] = +p[k]; }); if (p.tubes) n = Math.min(6, Math.max(1, +p.tubes)); if (p.full) used = 0; if (p.mute) mute = Date.now() + p.mute * 1000;
+        if (list[0]) { if (p.amps !== undefined) list[0].amps = +p.amps; if (p.min !== undefined) list[0].min = +p.min; if (p.gfull) list[0].full = +p.gfull; } }
+      if (path === "/api/trial") { var u = list[0];
+        if (p.action === "start") u.trial = { sp: p.species, start: Date.now(), sum: 0, n: 0 };
+        else if (p.action === "stop" && u.trial) { var a = u.trial.n ? u.trial.sum / u.trial.n : 0;
+          trials.push([Math.floor(u.trial.start / 1000), tubes.indexOf(u) + 1, u.trial.sp, ((Date.now() - u.trial.start) / 60000).toFixed(1), a.toFixed(2), a.toFixed(2), a.toFixed(2), p.rating, String(p.notes || "").replace(/,/g, " ")].join(",")); u.trial = null; }
+        else u.trial = null; }
+      if (path === "/api/act") { if (p.action === "stop") { if (act.st) act.last = "stopped from the phone"; act.st = 0; } else { act.st = p.action === "tighten" ? 1 : 2; act.peak = 0; act.t = 0; act.last = ""; } }
+      if (path === "/api/clear" && p.what === "trials") trials = [];
+      return { ok: true };
+    },
+    rack: function () {
+      var outs = []; for (var k = 0; k < 6; k++) outs.push({ pump: k < n, amps: k < n ? 2.9 + k * 0.05 : 0, meter: k < n && !!cfg.meters, pulses: k < n && cfg.meters ? 18 : 0 });
+      return { schema: 1, ver: "demo", name: "Bonita Bullets test rack", model: "Pro v1", pumpModel: "Attwood T800", pumpNomAmps: 3, auto: true, detect: { state: "done", upSec: 13, note: "" },
+        tubes: n, tubesSrc: "detected", outputs: outs, meters: !!cfg.meters, actuator: !!cfg.act, docks: cfg.docks, cells: 0, battAh: cfg.ah, power: "boat", volts: 13.1,
+        sensors: { battMonitor: true, lights: true, servoCurrent: !!cfg.act, leakProbe: "unknown", highWater: "unknown" }, overrides: [] };
+    },
+    trialsCsv: function () {
+      var now = Math.floor(Date.now() / 1000);
+      var sample = [[now - 90000, 1, "Little tunny 2 lb", 95, 6.0, 5.8, 6.2, 2, "sluggish at the end"], [now - 86000, 2, "Little tunny 2 lb", 140, 7.5, 7.3, 7.7, 4, ""],
+        [now - 80000, 3, "Skipjack 2 lb", 150, 8.2, 8.0, 8.4, 5, "kicking hard"], [now - 70000, 1, "Blue runner 1 lb", 120, 7.5, 7.3, 7.7, 3, ""], [now - 60000, 2, "Skipjack 3 lb", 180, 8.3, 8.1, 8.5, 5, "demo data"]]
+        .map(function (r) { return r.join(","); });
+      return "h\n" + sample.concat(trials).join("\n");
+    }
+  };
+})();
+
+/* ---------------- main loop ---------------- */
+function poll() {
+  if (polling) return Promise.resolve();          // never stack requests on a slow link
+  polling = true;
+  var asked = Date.now();
+  return getState().then(function (s) {
+    if (wantFill && asked >= wantFill) { wantFill = 0; setupFilled = false; }
+    // Keep what you have just set by hand until the controller has caught up.
+    var now = Date.now();
+    if (S && S.tubes.length === s.tubes.length) s.tubes.forEach(function (t, i) {
+      if (now - (touched["mode" + i] || 0) < 2500) t.mode = S.tubes[i].mode;
+      if (now - (touched["val" + i] || 0) < 2500) { t.pwr = S.tubes[i].pwr; t.tgt = S.tubes[i].tgt; }
+    });
+    S = s; failCount = 0; everOk = true; polling = false;
+    $("dot").classList.add("on"); $("lost").hidden = true; render();
+  }).catch(function () {
+    polling = false; failCount++; $("dot").classList.remove("on");
+    if (failCount >= 3) $("lost").hidden = false;
+  });
+}
+if (demo) { $("demo").hidden = false; Array.prototype.forEach.call(document.querySelectorAll("a.btn"), function (x) { x.style.display = "none"; }); }   // nothing to download in a demo
+function syncClock() { if (!demo) post("/api/time", { t: Math.floor(Date.now() / 1000) }); }
+poll().then(function () { if (everOk) syncClock(); });
+setInterval(poll, 1000);
+setInterval(syncClock, 600000);
+</script>
+</body>
+</html>
