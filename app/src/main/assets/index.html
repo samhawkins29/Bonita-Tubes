@@ -65,6 +65,8 @@ a.btn{display:block;text-align:center;text-decoration:none;color:var(--ink);back
 .step .val span{font-size:14px;color:var(--mute);font-weight:600;margin-left:4px}
 button,select,input{font:inherit;color:inherit}
 button{background:var(--track);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-weight:600;cursor:pointer;min-height:46px}
+a.btnlink{display:flex;align-items:center;justify-content:center;background:var(--track);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-weight:600;min-height:46px;color:inherit;text-decoration:none}
+a.btnlink[hidden]{display:none}
 button.big{font-size:26px;padding:6px 0;line-height:1}
 button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 button.stopall{width:100%;min-height:60px;font-size:19px;font-weight:700;background:var(--bad);border-color:var(--bad);color:#fff;margin-bottom:10px}
@@ -131,6 +133,8 @@ button:disabled{opacity:.45}
     <button id="muteBtn">Silence buzzer 10 min</button>
     <button id="leakBtn" hidden>Clear leak alarm</button>
     <button id="battBtn" hidden>Restart pumps</button>
+    <button id="protBtn" hidden>Restart stopped pumps</button>
+    <button id="floatBtn" hidden>Float faulty: run pumps 30 min</button>
   </div>
 </header>
 
@@ -226,6 +230,16 @@ button:disabled{opacity:.45}
         <div><label>Log every (seconds)</label><input type="number" id="cLog" step="1" inputmode="numeric"></div>
       </div>
       <div class="two"><button id="savePumps" class="pri">Save</button><span></span></div>
+    </div>
+    <div class="card" id="protCard">
+      <h3>Pump and supply protection</h3>
+      <div class="grid">
+        <div><label>Air-lock and jam check</label><select id="cChk"><option value="1">On</option><option value="0">Off</option></select></div>
+        <div><label>Air-lock below share of normal current</label><input type="number" id="cDry" step="0.05" inputmode="decimal"></div>
+        <div><label>All pumps together under (amps, fuse)</label><input type="number" id="cMaxA" step="1" inputmode="decimal"></div>
+      </div>
+      <div class="two"><button id="saveProt" class="pri">Save</button><a id="benchLink" href="/bench" class="btnlink">Bench test</a></div>
+      <p class="hint">A pump that spins in air draws little current, a jammed one a lot. Either is stopped, rested and restarted gently, three times, then left off until you restart it. Pumps always start over 6 s so they do not pull air into the tubes. Bench test runs each part by hand for a first power-up.</p>
     </div>
     <div class="card">
       <h3>Stored data</h3>
@@ -501,9 +515,10 @@ function renderTube(i, force) {
   $("gu" + i).textContent = S.meters ? "GPM" : "GPM est.";
   $("pw" + i).textContent = "pump " + Math.round(t.duty) + "%";
   $("gal" + i).textContent = Math.round(t.gal).toLocaleString() + " gal";
-  var chip = $("chip" + i), bad = t.aNo || t.aMax || t.aLow || t.aHi;
+  var prot = t.prot && t.prot !== "ok";
+  var chip = $("chip" + i), bad = t.aNo || t.aMax || t.aLow || t.aHi || prot;
   chip.className = "chip" + (bad ? " bad" : t.mode ? " run" : "");
-  chip.textContent = t.aNo ? "NO FLOW READING" : t.aHi ? "METER FAULT" : t.aMax ? "BELOW TARGET" : t.aLow ? "LOW FOR FISH" : t.mode === 2 ? "HOLD " + g2(t.tgt) + " GPM" : t.mode === 1 ? "POWER " + Math.round(t.pwr) + "%" : "OFF";
+  chip.textContent = prot ? (t.prot === "locked" ? "PUMP STOPPED" : t.prot === "jam" ? "JAMMED · RETRY " + t.rest + " s" : "AIR-LOCK · RETRY " + t.rest + " s") : t.aNo ? "NO FLOW READING" : t.aHi ? "METER FAULT" : t.aMax ? "BELOW TARGET" : t.aLow ? "LOW FOR FISH" : t.mode === 2 ? "HOLD " + g2(t.tgt) + " GPM" : t.mode === 1 ? "POWER " + Math.round(t.pwr) + "%" : "OFF";
   $("card" + i).classList.toggle("alarmed", bad);
   $("fish" + i).textContent = t.trial ? t.trial.sp + " · in " + fmtDur(t.trial.sec) + " · avg " + t.trial.avg.toFixed(1) + " GPM" : "";
   var fb = $("fb" + i); fb.textContent = t.trial ? "Fish out" : "Fish in"; fb.classList.toggle("pri", !t.trial);
@@ -528,11 +543,20 @@ function render() {
   for (var i = 0; i < S.n; i++) {
     renderTube(i);
     tot += S.tubes[i].gpm;
-    if (S.tubes[i].aNo) alarms.push("Tube " + (i + 1) + ": pump is on but the meter reads no flow. Look at the tube. If water is moving, the meter is fouled; if not, the pump or hose is blocked.");
+    var tp = S.tubes[i].prot;
+    if (tp === "air") alarms.push("Tube " + (i + 1) + ": the pump was spinning in air (air-lock or dry). It is stopped so it cannot blow bubbles into the tube, and restarts gently in " + S.tubes[i].rest + " s. Check its intake is under water and the strainer is clear.");
+    if (tp === "jam") alarms.push("Tube " + (i + 1) + ": the pump drew far too much current (jammed). It is stopped and tries again in " + S.tubes[i].rest + " s. Clear its intake.");
+    if (tp === "locked") alarms.push("Tube " + (i + 1) + ": the pump stayed " + (S.tubes[i].why === "jam" ? "jammed" : "air-locked") + " after three gentle restarts and is now off. Move that fish, fix the pump, then press Restart stopped pumps.");
+    if (S.tubes[i].aNo && S.tubes[i].chk === "ok") alarms.push("Tube " + (i + 1) + ": the meter reads no flow, but the pump draws normal current, so water is moving: the meter is fouled. The pump keeps running.");
+    else if (S.tubes[i].aNo) alarms.push("Tube " + (i + 1) + ": pump is on but the meter reads no flow. Look at the tube. If water is moving, the meter is fouled; if not, the pump or hose is blocked.");
     if (S.tubes[i].aHi) alarms.push("Tube " + (i + 1) + ": the meter reads more than this pump can deliver, so it is not trusted. The pump is running on the power it learned. Check the meter and its wiring.");
     if (S.tubes[i].aLow && !S.tubes[i].aNo) alarms.push("Tube " + (i + 1) + ": a fish is in the tube and flow is under " + g2(S.fishmin) + " GPM. " + (S.tubes[i].mode ? "Raise the flow." : "The pump is off."));
     if (S.tubes[i].aMax) alarms.push("Tube " + (i + 1) + ": pump is at full power and still below target. Check the strainer and hose.");
   }
+  if (S.water === "cut") alarms.push("Low water: every pump is stopped so none can suck air. Top the well up; the pumps restart gently 20 s after the water is back." + (S.bypass ? "" : " If the float itself is faulty, use the button below."));
+  else if (S.water === "low") alarms.push("Water level is dropping in the well. Top it up before the pumps have to stop.");
+  if (S.bypass) alarms.push("The low-water float is being ignored for " + Math.ceil(S.bypass / 60) + " more min. Watch the water level yourself.");
+  if (S.hivolt) alarms.push("Supply voltage is too high (" + S.batt.v.toFixed(1) + " V) for the pumps. Pump power is turned down to protect them. Check the charging system.");
   if (S.leak) alarms.push("Water in the control pod. Get it out of the well and dry it as soon as the fish allow.");
   if (S.hiwater) alarms.push("The well is over-full: water is close to the battery shelf and the batteries may get wet. Lower the water level.");
   for (var d = 0; d < 3; d++) if (S.batt.cleak & (1 << d)) alarms.push("Water inside the battery cell in dock " + (d + 1) + ". Unplug that cell and keep it out of use until it has been opened and dried.");
@@ -541,8 +565,11 @@ function render() {
   else if (S.batt.alarm) alarms.push("Battery is low (" + S.batt.v.toFixed(1) + " V).");
   if (!S.fs) alarms.push("Storage is not working: the flow log and trials are not being saved.");
   $("leakBtn").hidden = !S.leak && !S.batt.cleak; $("battBtn").hidden = S.batt.stage < 2;
+  $("protBtn").hidden = !S.tubes.some(function (t) { return t.prot && t.prot !== "ok"; });
+  $("floatBtn").hidden = !(S.water === "cut" && !S.bypass);
   var checking = S.rack && (S.rack.state === "running" || S.rack.state === "waiting");
-  $("total").textContent = checking ? "Checking the rack, pumps start in a few seconds…" : tot.toFixed(1) + " GPM total";
+  $("total").textContent = S.bench ? "Bench test running: automatic control is off" : checking ? (S.water === "cut" ? "Waiting for water before the pumps start…" : "Checking the rack, pumps start in a few seconds…") :
+    tot.toFixed(1) + " GPM total" + (S.purge > 0 ? " · clearing air from the hoses, wait " + S.purge + " s before adding bait" : "");
   var b = S.batt;
   $("bV").textContent = b.v.toFixed(1);
   $("bS").textContent = Math.round(b.soc);
@@ -659,6 +686,9 @@ $("allOff").addEventListener("click", function () {
 });
 $("muteBtn").addEventListener("click", function () { post("/api/cfg", { mute: 600 }).then(poll); });
 $("leakBtn").addEventListener("click", function () { post("/api/cfg", { leakreset: 1 }).then(poll); });
+$("protBtn").addEventListener("click", function () { post("/api/cfg", { protreset: 1 }).then(poll); });
+$("floatBtn").addEventListener("click", function () { if (sure("Run the pumps for 30 min without the low-water float? Only do this if the water is up and the float is faulty: a pump in air blows bubbles into the tubes.")) post("/api/cfg", { floatbypass: 30 }).then(poll); });
+$("saveProt").addEventListener("click", function () { post("/api/cfg", { pumpcheck: $("cChk").value, dryfrac: $("cDry").value, maxamps: $("cMaxA").value }).then(function (j) { if (j.ok) toast("Saved"); poll(); }); });
 $("battBtn").addEventListener("click", function () { if (sure("Restart the pumps on a low battery? It may cut out without warning.")) post("/api/cfg", { battreset: 1 }).then(poll); });
 
 $("actT").addEventListener("click", function () { if (sure("Tighten the rack in the well? Keep hands clear of the feet.")) post("/api/act", { action: "tighten" }).then(poll); });
@@ -745,6 +775,9 @@ function renderSetupLive() {
   if (!setupFilled) {
     $("cAh").value = S.batt.ah; $("cLow").value = S.batt.low; $("cSlow").value = S.batt.slow; $("cStop").value = S.batt.stop; $("cRel").value = S.batt.rel; $("cShunt").value = S.batt.shunt;
     $("cNoFlow").value = S.noflow; $("cFishMin").value = S.fishmin; $("cLog").value = S.logsec;
+    $("protCard").hidden = S.pumpcheck === undefined;      // older firmware
+    if (S.pumpcheck !== undefined) { $("cChk").value = S.pumpcheck ? "1" : "0"; $("cDry").value = S.dryfrac; $("cMaxA").value = S.maxamps; }
+    $("benchLink").hidden = demo;
     for (var m = 0; m < S.n; m++) { $("pa" + m).value = S.tubes[m].amps; $("pm" + m).value = S.tubes[m].min; if ($("pf" + m)) $("pf" + m).value = S.tubes[m].full; }
     $("cTubes").value = S.n; $("cMeters").value = S.meters ? "1" : "0"; $("cDocks").value = S.batt.docks; $("cCellA").value = S.batt.cellA;
     if (S.act) { $("cAct").value = S.act.fit ? "1" : "0"; $("cActA").value = S.act.stopA; $("cActS").value = S.act.maxS; $("cActSp").value = S.act.spd; $("cActR").value = S.act.rev ? "1" : "0"; }
@@ -805,7 +838,7 @@ var Sim = (function () {
     .map(function (p) { return { name: p[0], gpm: p[1] }; });
   while (presets.length < 10) presets.push({ name: "", gpm: 0 });
   var tubes = [];
-  for (var i = 0; i < 6; i++) tubes.push({ mode: i < 2 ? 2 : i < 4 ? 1 : 0, pwr: 100, tgt: i ? 7.5 : 6, gpm: 0, duty: 0, gal: 0, ppg: 227, amps: 3.0, min: 20, full: 8.3, aNo: false, aMax: false, aLow: false, aHi: false, learned: true, cal: false, calp: 0, trial: null });
+  for (var i = 0; i < 6; i++) tubes.push({ mode: i < 2 ? 2 : i < 4 ? 1 : 0, pwr: 100, tgt: i ? 7.5 : 6, gpm: 0, duty: 0, gal: 0, ppg: 227, amps: 3.0, min: 20, full: 8.3, aNo: false, aMax: false, aLow: false, aHi: false, learned: true, prot: "ok", rest: 0, chk: "", cal: false, calp: 0, trial: null });
   tubes[0].trial = { sp: "Little tunny 2 lb", start: Date.now() - 754000, sum: 0, n: 0 };
   var cfg = { ah: 22, low: 12, noflow: 0.5, fishmin: 3, logsec: 10, shunt: 2, meters: 1, docks: 2, cellamps: 16, act: /[?&]act\b/.test(location.search) ? 1 : 0, actamps: 1.2, actsec: 60, actspd: 100, actrev: 0 }, last = Date.now();
   var act = { st: 0, pos: 0, a: 0, peak: 0, last: "", t: 0 };
@@ -829,7 +862,7 @@ var Sim = (function () {
     state: function () {
       step();
       return { t: Math.floor(Date.now() / 1000), up: Math.floor((Date.now() - t0) / 1000), n: n, name: "Bonita Bullets test rack", ver: "demo", meters: !!cfg.meters, power: "boat", rack: { auto: true, state: "done", model: "Pro v1" }, mute: Math.max(0, Math.round((mute - Date.now()) / 1000)),
-        noflow: cfg.noflow, fishmin: cfg.fishmin, logsec: cfg.logsec, fs: true, leak: false, hiwater: false, act: { fit: !!cfg.act, st: act.st, a: act.a, peak: act.peak, last: act.last, pause: false, rest: 0, stopA: cfg.actamps, maxS: cfg.actsec, spd: cfg.actspd, rev: !!cfg.actrev },
+        noflow: cfg.noflow, fishmin: cfg.fishmin, logsec: cfg.logsec, fs: true, leak: false, hiwater: false, water: "ok", bypass: 0, purge: 0, hivolt: false, bench: false, pumpcheck: true, dryfrac: 0.45, maxamps: 18, act: { fit: !!cfg.act, st: act.st, a: act.a, peak: act.peak, last: act.last, pause: false, rest: 0, stopA: cfg.actamps, maxS: cfg.actsec, spd: cfg.actspd, rev: !!cfg.actrev },
         batt: { v: 13.15 - step.amps * 0.012, a: step.amps, soc: 100 * (1 - used / cfg.ah), hrs: step.amps > 0.2 ? (cfg.ah - used) / step.amps : -1, ah: cfg.ah, low: cfg.low, slow: 11.6, stop: 11.0, rel: 12.6, stage: 0, alarm: false, meas: true, shunt: cfg.shunt, docks: cfg.docks, cells: cfg.docks, cellA: cfg.cellamps, cap: false, cleak: 0 },
         tubes: tubes.slice(0, n).map(function (t) { var o = Object.assign({}, t); o.calp = Math.round(t.calp); o.trial = t.trial ? { sp: t.trial.sp, sec: Math.floor((Date.now() - t.trial.start) / 1000), avg: t.trial.n ? t.trial.sum / t.trial.n : 0 } : null; return o; }),
         presets: presets.map(function (p) { return Object.assign({}, p); }) };

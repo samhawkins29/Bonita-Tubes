@@ -100,6 +100,7 @@ public class MainActivity extends Activity {
     private String podName = "";       // that controller's name, e.g. TunaTubes-3F9A
     private boolean joining;           // a "join the rack's Wi-Fi" request is in progress
     private boolean destroyed;
+    private boolean freshStart;        // forget earlier pages once the next one has loaded, so Back is predictable
     private ConnectivityManager.NetworkCallback wifiWatch;   // whatever Wi-Fi the phone is on
     private ConnectivityManager.NetworkCallback joinRequest; // Wi-Fi this app asked to join
     private Updater updater;
@@ -183,7 +184,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (showing != Showing.PANEL) {
+        if (showing == Showing.LIVE && web.canGoBack()) {
+            web.goBack();                 // e.g. back from the controller's bench test page
+        } else if (showing != Showing.PANEL) {
             if (podNet != null) showPanel("Connected to " + podName, "The pumps keep running on their own. You can close the app.");
             else notConnected(null);
         } else {
@@ -226,6 +229,7 @@ public class MainActivity extends Activity {
         web.setVisibility(View.VISIBLE);
         // On the boat the phone sits on the console showing flow numbers: do not let it sleep.
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        freshStart = true;
         web.loadUrl(POD_URL);
     }
 
@@ -233,6 +237,7 @@ public class MainActivity extends Activity {
         showing = Showing.DEMO;
         panel.setVisibility(View.GONE);
         web.setVisibility(View.VISIBLE);
+        freshStart = true;
         web.loadUrl(DEMO_URL);
     }
 
@@ -446,7 +451,10 @@ public class MainActivity extends Activity {
             }
 
             @Override public void onPageCommitVisible(WebView v, String url) { tintBlue(); }
-            @Override public void onPageFinished(WebView v, String url) { tintBlue(); }
+            @Override public void onPageFinished(WebView v, String url) {
+                tintBlue();
+                if (freshStart) { freshStart = false; v.clearHistory(); }
+            }
 
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
