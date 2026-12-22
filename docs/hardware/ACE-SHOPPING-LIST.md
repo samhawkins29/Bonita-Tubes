@@ -39,7 +39,7 @@ chrome, "18-8", "304" or "A2". If the store has no 316 in a size, order online (
 - [ ] **2 x M4 x 80 mm bolt + 2 x M4 nyloc nut.** Pins the hub collar (1 + spare). M4 x 75 is OK, x 70 is too short. **ONLINE?**
 - [ ] **6 x M5 x 25 mm knurled thumb screw.** StarBoard plate to the 4 posts. **ONLINE?**
 - [ ] **6 x M5 plain hex nut, NOT nyloc,** 4.0 mm thick or less (slides into the post slot).
-- [ ] **20 x #8 x 1/2 in pan head sheet-metal screw.** 2 per glued PVC joint (8 joints = 16) + 4 spares. The upper pipes are NOT screwed (push-in, removable).
+- [ ] **20 x #8 x 1/4 in pan head sheet-metal screw.** Not 3/8 or 1/2 in: those poke into the tube where the fish sits. 2 per glued PVC joint (8 joints = 16) + 4 spares. The upper pipes are NOT screwed (push-in, removable).
 - [ ] **3 x #10 x 1/2 in pan head sheet-metal screw.** Cord clamp under the plate (2).
 - [ ] **10 x 3/8-16 hex nut.** Foot pad studs, 2 per leg (8).
 - [ ] **6 x 316 compression spring, OD 10 mm max (3/8 in ideal), free length about 3/4 in (19 mm), squeezes to under 14 mm.**

@@ -2,7 +2,7 @@
 
 Built 19 Dec 2026 from [ACE-SHOPPING-LIST.md](ACE-SHOPPING-LIST.md) (checked against print release r7; the r8 fit changes are all in the printed parts and need no new hardware) plus the pumps, electronics and wiring from the older shopping list, updated for Pro v1. Spreadsheet version: [ben-one-stop-carts.csv](ben-one-stop-carts.csv).
 
-**Estimated total: about $1,069** (Amazon about $855, Bolt Depot $29.21 + shipping, McMaster about $113 + shipping, local pipe about $53).
+**Estimated total: about $1,069** (Amazon about $855, Bolt Depot $26.41 + shipping, McMaster about $113 + shipping, local pipe about $53).
 
 **How sure are the prices?** Bolt Depot prices were read from boltdepot.com. Amazon and McMaster pages can't be read by Claude, so those prices are estimates and each Amazon pick was matched by its listing title only. The Amazon cart page shows the live price of every item before anything is bought: check titles there and swap any that look wrong.
 
@@ -61,7 +61,6 @@ Bolt Depot has no shareable cart link. Open [Quick Add](https://boltdepot.com/Qu
 16073,9
 16008,24
 16019,20
-17000,20
 17009,3
 15985,10
 22994,2
@@ -76,13 +75,16 @@ Bolt Depot has no shareable cart link. Open [Quick Add](https://boltdepot.com/Qu
 | [1/4-20 x 2 in hex bolt, 316](https://boltdepot.com/Product-Details?product=16073) (#16073) | 9 | $0.77 | $6.93 | Plate posts to frame (8 + 1). |
 | [1/4-20 nylon-insert lock nut, 316](https://boltdepot.com/Product-Details?product=16008) (#16008) | 24 | $0.26 | $6.24 | Every 1/4 in bolt and thumbscrew (20 + 4). |
 | [1/4 in flat washer, 316](https://boltdepot.com/Product-Details?product=16019) (#16019) | 20 | $0.14 | $2.80 |  |
-| [#8 x 1/2 in pan head sheet-metal screw, 316](https://boltdepot.com/Product-Details?product=17000) (#17000) | 20 | $0.14 | $2.80 | 2 per PVC joint (16 + 4). |
 | [#10 x 1/2 in pan head sheet-metal screw, 316](https://boltdepot.com/Product-Details?product=17009) (#17009) | 3 | $0.20 | $0.60 | Cord clamp (2 + 1). |
 | [3/8-16 hex nut, 316](https://boltdepot.com/Product-Details?product=15985) (#15985) | 10 | $0.22 | $2.20 | Foot pad studs (8 + 2). |
 | [M4 nylon-insert lock nut, A4 (316)](https://boltdepot.com/Product-Details?product=22994) (#22994) | 2 | $0.11 | $0.22 | For the M4 x 80 hub pin. |
 | [M5 hex nut, A4 (316)](https://boltdepot.com/Product-Details?product=22983) (#22983) | 6 | $0.08 | $0.48 | Post slot nuts. Must be 4.0 mm thick or less. |
 | [M5 hex JAM nut, A4 (316)](https://boltdepot.com/Product-Details?product=23007) (#23007) | 6 | $0.09 | $0.54 | Backup if the M5 hex nuts measure over 4.0 mm. |
-| **Bolt Depot, before shipping** | | | **$29.21** | |
+| **Bolt Depot, before shipping** | | | **$26.41** | |
+
+## Pipe screws: Marine Bolt Supply
+
+- [#8 x 1/4 in pan head sheet-metal screw, 316](https://marineboltsupply.com/Sheet-Metal-Screw-Phillips-Pan-Head-Size-8-x-1-4-Type-316-Stainless) x 20, $0.11 each, $2.20 before shipping. 2 per PVC joint (16 + 4). Must be 1/4 in: 3/8 or 1/2 in pokes into the tube where the fish sits. Bolt Depot's shortest is 3/8 in.
 
 ## The four parts neither store has in 316: McMaster-Carr
 
