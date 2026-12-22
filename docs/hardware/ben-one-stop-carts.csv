@@ -34,12 +34,12 @@ Bolt Depot,316 fasteners,"1/4-20 x 2-1/4 in hex bolt, 316",5,5,0.84,4.20,"Bolt D
 Bolt Depot,316 fasteners,"1/4-20 x 2 in hex bolt, 316",9,9,0.77,6.93,"Bolt Depot site, read 19 Dec 2026",https://boltdepot.com/Product-Details?product=16073,16073,Plate posts to frame (8 + 1).
 Bolt Depot,316 fasteners,"1/4-20 nylon-insert lock nut, 316",24,24,0.26,6.24,"Bolt Depot site, read 19 Dec 2026",https://boltdepot.com/Product-Details?product=16008,16008,Every 1/4 in bolt and thumbscrew (20 + 4).
 Bolt Depot,316 fasteners,"1/4 in flat washer, 316",20,20,0.14,2.80,"Bolt Depot site, read 19 Dec 2026",https://boltdepot.com/Product-Details?product=16019,16019,
-Bolt Depot,316 fasteners,"#8 x 1/2 in pan head sheet-metal screw, 316",20,20,0.14,2.80,"Bolt Depot site, read 19 Dec 2026",https://boltdepot.com/Product-Details?product=17000,17000,2 per PVC joint (16 + 4).
 Bolt Depot,316 fasteners,"#10 x 1/2 in pan head sheet-metal screw, 316",3,3,0.20,0.60,"Bolt Depot site, read 19 Dec 2026",https://boltdepot.com/Product-Details?product=17009,17009,Cord clamp (2 + 1).
 Bolt Depot,316 fasteners,"3/8-16 hex nut, 316",10,10,0.22,2.20,"Bolt Depot site, read 19 Dec 2026",https://boltdepot.com/Product-Details?product=15985,15985,Foot pad studs (8 + 2).
 Bolt Depot,316 fasteners,"M4 nylon-insert lock nut, A4 (316)",2,2,0.11,0.22,"Bolt Depot site, read 19 Dec 2026",https://boltdepot.com/Product-Details?product=22994,22994,For the M4 x 80 hub pin.
 Bolt Depot,316 fasteners,"M5 hex nut, A4 (316)",6,6,0.08,0.48,"Bolt Depot site, read 19 Dec 2026",https://boltdepot.com/Product-Details?product=22983,22983,Post slot nuts. Must be 4.0 mm thick or less.
 Bolt Depot,316 fasteners,"M5 hex JAM nut, A4 (316)",6,6,0.09,0.54,"Bolt Depot site, read 19 Dec 2026",https://boltdepot.com/Product-Details?product=23007,23007,Backup if the M5 hex nuts measure over 4.0 mm.
+Marine Bolt Supply,Not in a cart,"#8 x 1/4 in pan head sheet-metal screw, 316",20,20,0.11,2.20,"Marine Bolt Supply site, read 22 Dec 2026",https://marineboltsupply.com/Sheet-Metal-Screw-Phillips-Pan-Head-Size-8-x-1-4-Type-316-Stainless,,2 per PVC joint (16 + 4). Must be 1/4 in: 3/8 or 1/2 in pokes into the tube where the fish sits.
 McMaster-Carr,Not in a cart,"3 in rubber-pad leveling foot, 3/8-16 stainless stud 1-1/2 to 2 in long",4,4,13.00,52.00,estimate,https://www.mcmaster.com/products/feet/thread-size~3-8-16,,"The 4 feet. Pick stainless stud, about 3 in base."
 McMaster-Carr,Not in a cart,"M4 x 80 mm socket head screw, 316 (A4)",2,2,5.00,10.00,estimate,https://www.mcmaster.com/316-stainless-steel-socket-head-screws,,Hub collar pin (1 + spare). M4 x 75 also OK. Sold in a small pack.
 McMaster-Carr,Not in a cart,"M5 x 25 mm knurled-head thumb screw, 316",6,6,4.00,24.00,estimate,https://www.mcmaster.com/316-stainless-steel-thumb-screws,,StarBoard plate to posts (4 + 2).
@@ -50,4 +50,4 @@ Local pickup (Lowe's / Home Depot),Not in a cart,"4 in SDR 35 PVC sewer pipe (AS
 Local pickup (Lowe's / Home Depot),Not in a cart,"1-1/4 in Schedule 40 PVC pipe, 2 ft",1,1,6.00,6.00,estimate,,,Overflow pipe.
 Local pickup (Lowe's / Home Depot),Not in a cart,80 grit sandpaper + denatured alcohol,1,1,12.00,12.00,estimate,,,Scuff and clean before gluing.
 Shipping,,Bolt Depot + McMaster shipping (estimate),,,,19.00,estimate,,,
-TOTAL,,"Everything, estimated",,,,1069.17,,,,
+TOTAL,,"Everything, estimated",,,,1068.57,,,,
