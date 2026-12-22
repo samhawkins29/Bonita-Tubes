@@ -156,3 +156,10 @@ Details in R9-PUSH-FIT-DESIGN.md.
 - **M-026** Bait-contact rule (Samuel): no printed layer lines may touch the fish. Every fish-side surface is PVC or cast silicone; any printed face must sit at least 1 mm behind the bore.
 - r9 fish-shaped one-piece nose tube superseded by r9b (M-023 reversed: PVC is back as the smooth bait surface).
 - **M-027** Zero-bubble rule (Samuel, 15:17 UTC: "bubbles kill baits", "it should just be water no bubbles"). Caught in design: the r9b weirs at 400 mm spilled 59 mm onto a 341 mm well surface (~1.1 m/s impact, entrains air for the pumps); the O-ring annulus, the flat diffuser underside and the flat insert underside could each hold an air pocket. Fix: well level 395 (hub stop disc 343 -> 397), 10 x 3/4 in outlets at 362-381 (14 mm submerged), 4 x 2 mm O-ring vents, cone diffuser underside (prints upside down), 20 deg insert underside + 0.3 mm sealing bead, hoses downhill, no aerator heads, 60 s purge before bait. Check for every future water-path part: outlets below water, no down-facing flat face, every pocket vented up.
+
+## Bucket-test check (2026-12-22, caught in design, never built)
+- **M-028** The pipe-sleeve screws (#8 x 1/2 in) are too long. Through the 3.5 mm sleeve, 0.6 mm gap and 3.05 mm pipe wall, the tip ends about 5.5 mm inside the 4 in bore, right where the fish sits (foot screws at z 185 mm, above the nose insert). Same sleeve on r8 feet and heads. Fix: #8 x 1/4 in, whose tip stops about 0.8 mm short of the bore. Rule: check every fastener tip against the fish bore, not just against other parts.
+
+## Lean two-tube prototype L1 (2026-12-22, caught in design, never printed)
+- **M-029** Copying a retail body height (14 1/4 in = 362 mm) would not fit the H2D (325 mm, left nozzle 320). Fix: body 312 mm, pipe extension for long baits. Rule: check total print height against 320 mm before drawing.
+- **M-030** SeaSucker slot spacing is unpublished, so fixed bolt holes would be a guess. The first slotted plate also clashed with washers at close spacing (311 mm3). Fix: slots for 31 to 62 mm, smaller web fillet, coupon C2 on a real cup. Rule: model the washer, nut and wrench, not just the bolt.
