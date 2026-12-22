@@ -32,3 +32,10 @@ for lab,F in (('parked, in air, tubes full',dry*g),('5.6 g chop, in air, tubes f
   M=F*off; print('%-32s down %.0f N, per cup %.0f N; top cup pull %.0f N (lever to lower cup edge)'%(lab,F,F/2,M/.188))
 F=dry*g*5.6; T=F*off/.188; Mb=T/2*(24-WEB_T/2)/1000; print('pad bending %.1f MPa'%(Mb*1000/(60*PAD_T**2/6)),'(ASA about 37 along layers)')
 Mw=T*0+F*off; print('web section shear %.2f MPa'%(F/(WEB_T*(H-CUP_Z[1]+34))),'across-layer bending at barrel join %.2f MPa'%(Mw*1000/(WEB_T*(H-CUP_Z[1]+34)**2/6)))
+# pump strap: 8 mm cable tie threaded through both holes, clear of neck; pump swing without it
+for sx in (-1,1):
+  for d in (-STRAP_X,STRAP_X):
+    t=Manifold.cube((7.6,24,1.8)).translate((sx*x+d-3.8,-12,10)); print('tie through hole clash %.2f'%(p^t).volume(), 'wall hole-to-neck %.1f, to outer edge %.1f, to pump end %.1f'%(STRAP_X-STRAP_D/2-NECK_R,6.2-STRAP_D/2,11-STRAP_D/2))
+W=.45*g  # pump mass is a guess
+print('unstrapped side load at 1.7 g %.0f N, moment on hose %.2f Nm; free gap between pumps 18 mm'%(W*1.7,W*1.7*.088)); F=W*(1+5.6)
+print('strap load 5.6 g down %.0f N, shear at ear %.2f MPa'%(F,F/2/(6*6.5)))

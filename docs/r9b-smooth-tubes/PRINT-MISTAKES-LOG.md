@@ -163,3 +163,4 @@ Details in R9-PUSH-FIT-DESIGN.md.
 ## Lean two-tube prototype L1 (2026-12-22, caught in design, never printed)
 - **M-029** Copying a retail body height (14 1/4 in = 362 mm) would not fit the H2D (325 mm, left nozzle 320). Fix: body 312 mm, pipe extension for long baits. Rule: check total print height against 320 mm before drawing.
 - **M-030** SeaSucker slot spacing is unpublished, so fixed bolt holes would be a guess. The first slotted plate also clashed with washers at close spacing (311 mm3). Fix: slots for 31 to 62 mm, smaller web fillet, coupon C2 on a real cup. Rule: model the washer, nut and wrench, not just the bolt.
+- **M-031** The first L1b let each pump hang from 3 in of hose, free to swing into its neighbour (18 mm gap). Caught by the test-plan thread before printing. Fix: strap holes either side of each neck. Rule: every hung part needs a second hold that is not its hose.

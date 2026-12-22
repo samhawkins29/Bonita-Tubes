@@ -26,6 +26,7 @@ NPT_E1 = 0.98887 * 25.4 / 2      # pitch radius at the hand-tight plane (ASME B1
 NPT_H = 0.0571 * 25.4
 NPT_CLR = 0.15                   # radial: printed holes come out 0.05-0.25 small on diameter; the taper + tape takes up the rest
 NECK_L, NECK_R = 20.0, 20.5
+STRAP_X, STRAP_D = 28.0, 8.0     # strap holes either side of each neck: hold the pump up against the hose so it cannot swing
 # ---- built-in flow straightener: a perforated 45 deg funnel pointing down at the jet ----
 JET_R = 11.0
 DIFF_Z0 = 23.0                   # underside apex
@@ -136,6 +137,8 @@ def pair():
     for x in (-PITCH / 2, PITCH / 2): s += shell().translate((x, 0, 0))
     s += Manifold.cube((26, 2 * 26, H - SEAT_Z)).translate((-13, -26, SEAT_Z))           # joins the two barrels
     s += Manifold.cube((PITCH, 6, SEAT_Z + 1)).translate((-PITCH / 2, -3, 0))            # rib that ties the cones and necks
+    for sx in (-1, 1):                                                                   # outboard strap ears under the chamber shoulder
+        s += Manifold.cube((STRAP_X + 6.2, 6, NECK_L + 10)).translate((0 if sx > 0 else -STRAP_X - 6.2, -3, 0)).translate((sx * PITCH / 2, 0, 0))
     s += pad()
     for sx in (-1, 1):
         x = sx * PITCH / 2
@@ -143,6 +146,8 @@ def pair():
         s += V._ribs(SOCK_Z, H - 2.0, lead_up=True).translate((x, 0, 0))
         s -= V._mouth(H, up=True).translate((x, 0, 0))
         s -= rev([(0, -1), (NPT_E1 + 2.3, -1), (NPT_E1 + 2.3, 0), (NPT_E1 - .5, 2.8), (0, 2.8)]).translate((x, 0, 0))   # thread lead-in
+        for d in (-STRAP_X, STRAP_X):                                                    # pump strap: one long cable tie per pump
+            s -= Manifold.cylinder(30, STRAP_D / 2, STRAP_D / 2, 32).rotate((90, 0, 0)).translate((x + d, 15, 11))
         for a in SLOT_ANG: s -= oslot().rotate((0, 0, a if sx > 0 else 180 - a)).translate((x, 0, 0))
     return s
 

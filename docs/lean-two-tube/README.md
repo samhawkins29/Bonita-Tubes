@@ -30,6 +30,9 @@ Bare print must never touch a fish. Before any fish: sand the barrels and cones 
 3. Plate slots accept studs 31 to 62 mm apart. SeaSucker does not publish the spacing, so C2 decides.
 4. Tie a tether through the 9 mm holes at the top of the plate. Stick the cups on before filling the well.
 
+## Pump strap (added after a review on 2026-12-22)
+Do not let the pumps hang on the hose alone. There are 18 mm between them, and by estimate a 0.45 kg pump swings with about 8 N in side chop. Each neck has a hole on both sides: run one long nylon cable tie (up to 7.6 mm wide, about 24 in) under the pump, up through one hole, round the neck and down through the other, and pull the pump up snug. The hose clamps still do the sealing. The strap has not been tried on a real pump, and nothing keeps the pump off a curved well wall, so check that gap when you mount it.
+
 ## Fit test L1a (about 60 g, about 1 1/4 h)
 - **C1:** screw in a real 3/4 NPT fitting with thread tape. Want 3 to 5 turns by hand, then snug.
 - **C2:** bolt it to a real SeaSucker.
