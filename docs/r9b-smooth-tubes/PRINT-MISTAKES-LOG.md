@@ -164,3 +164,8 @@ Details in R9-PUSH-FIT-DESIGN.md.
 - **M-029** Copying a retail body height (14 1/4 in = 362 mm) would not fit the H2D (325 mm, left nozzle 320). Fix: body 312 mm, pipe extension for long baits. Rule: check total print height against 320 mm before drawing.
 - **M-030** SeaSucker slot spacing is unpublished, so fixed bolt holes would be a guess. The first slotted plate also clashed with washers at close spacing (311 mm3). Fix: slots for 31 to 62 mm, smaller web fillet, coupon C2 on a real cup. Rule: model the washer, nut and wrench, not just the bolt.
 - **M-031** The first L1b let each pump hang from 3 in of hose, free to swing into its neighbour (18 mm gap). Caught by the test-plan thread before printing. Fix: strap holes either side of each neck. Rule: every hung part needs a second hold that is not its hose.
+
+## Lean side-pump version L3 (2026-12-22, caught in design, never printed)
+- **M-032** Pump cable ties ran through the pump's outlet nut (seen in the 3D model). The check only tested the slots, not the tie's path. Fix: ties and rails outboard of the nut. Rule: model ties, hoses and clamps as solid bodies.
+- **M-033** The pump could back out of its socket but then hit the front cradle rail. Fix: lower front rails. Rule: check the whole removal path, not just the first move.
+- **M-034** The wide straightener gave 0.2 m/s at the mouth; bait-flow-table.md needs about 0.7 m/s for an 18 in bonito. Fix: slots inside a 28 mm circle under the nose. Rule: check mouth speed against the flow table whenever the nozzle or cone changes.
